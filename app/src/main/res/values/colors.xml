@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Brand / Primary -->
+    <color name="primary">#1E3A8A</color>
+    <color name="primary_variant">#172554</color>
+    <color name="secondary">#0284C7</color>
+    <color name="background_light">#F8FAFC</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="border_neutral">#E2E8F0</color>
+    <color name="text_main">#0F172A</color>
+    <color name="text_muted">#64748B</color>
+
+    <!-- Manufacturing Machine Status -->
+    <color name="status_running">#15803D</color>
+    <color name="status_running_bg">#DCFCE7</color>
+    <color name="status_stop">#B91C1C</color>
+    <color name="status_stop_bg">#FEE2E2</color>
+    <color name="status_problem">#C2410C</color>
+    <color name="status_problem_bg">#FFEDD5</color>
+    <color name="status_maintenance">#334155</color>
+    <color name="status_maintenance_bg">#F1F5F9</color>
+
+    <!-- Line Achievement Colors -->
+    <color name="achievement_green">#16A34A</color>
+    <color name="achievement_yellow">#CA8A04</color>
+    <color name="achievement_red">#DC2626</color>
+</resources>

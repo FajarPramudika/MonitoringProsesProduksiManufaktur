@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">MES Monitoring</string>
+    <string name="menu_dashboard">Dashboard</string>
+    <string name="menu_monitoring">Monitoring</string>
+    <string name="menu_input_production">Input Produksi</string>
+    <string name="menu_input_problem">Lapor Problem</string>
+    <string name="menu_history">Riwayat</string>
+</resources>
