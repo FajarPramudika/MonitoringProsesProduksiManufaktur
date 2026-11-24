@@ -3,22 +3,25 @@ package com.example.monitoringprosesproduksimanufaktur
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import com.example.monitoringprosesproduksimanufaktur.navigation.AppNavGraph
+import com.example.monitoringprosesproduksimanufaktur.ui.theme.Background
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.MonitoringTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             MonitoringTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                    color = Background
                 ) {
-                    // Placeholder for Gate 1 empty themed app
+                    AppNavGraph()
                 }
             }
         }

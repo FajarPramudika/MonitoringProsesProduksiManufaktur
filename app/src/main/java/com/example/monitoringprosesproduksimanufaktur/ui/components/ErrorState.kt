@@ -34,7 +34,7 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextSecondary
 
 @Composable
 fun ErrorState(
-    title: String,
+    title: String = "Gagal Memuat Data",
     message: String,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
