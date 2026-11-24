@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manufacturing Production Monitoring - Design Reference Catalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1F4E9C;
+      --primary-container: #DCE6F7;
+      --background: #F6F7F9;
+      --surface: #FFFFFF;
+      --outline: #D9DDE3;
+      --text-primary: #111827;
+      --text-secondary: #5B6472;
+      --success: #1B7F3B;
+      --warning: #B45309;
+      --error: #B3261E;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--background);
+      color: var(--text-primary);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    aside {
+      width: 320px;
+      background: var(--surface);
+      border-right: 1px solid var(--outline);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .brand {
+      padding: 20px 16px;
+      border-bottom: 1px solid var(--outline);
+      background: #FFFFFF;
+    }
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .brand p {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .nav-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 8px;
+    }
+    .nav-section {
+      margin-bottom: 16px;
+    }
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justifyContent: space-between;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 2px;
+      transition: background 0.15s ease;
+    }
+    .nav-link:hover {
+      background: var(--primary-container);
+      color: var(--primary);
+    }
+    .nav-link.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: var(--outline);
+      color: var(--text-secondary);
+    }
+    .nav-link.active .badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #ECEFF4;
+      height: 100vh;
+    }
+    .topbar {
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--outline);
+      display: flex;
+      align-items: center;
+      justifyContent: space-between;
+      padding: 0 24px;
+    }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .topbar-actions a {
+      font-size: 13px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 6px 12px;
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+    }
+    .preview-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justifyContent: center;
+      padding: 24px;
+      overflow: auto;
+    }
+    .device-frame {
+      width: 360px;
+      height: 800px;
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.12);
+      border: 8px solid #111827;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .device-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: var(--background);
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <h1>Pen.dev Export Catalog</h1>
+      <p>Manufacturing Production Monitoring (52 Screens & 23 Components)</p>
+    </div>
+    <div class="nav-content">
+      <!-- Role & Profile -->
+      <div class="nav-section">
+        <div class="nav-section-title">1. Pilih & Menu Peran</div>
+        <a class="nav-link active" href="screens/S01_PilihPeran.html" target="previewFrame" onclick="setActive(this, 'S01 Pilih Peran')">S01 Pilih Peran <span class="badge">S01</span></a>
+        <a class="nav-link" href="screens/S11_MenuPeran_Operator.html" target="previewFrame" onclick="setActive(this, 'S11 Menu Peran - Operator')">S11 Menu Operator <span class="badge">S11</span></a>
+        <a class="nav-link" href="screens/S11_MenuPeran_Leader.html" target="previewFrame" onclick="setActive(this, 'S11 Menu Peran - Leader')">S11 Menu Leader <span class="badge">S11</span></a>
+        <a class="nav-link" href="screens/S11_MenuPeran_Teknisi.html" target="previewFrame" onclick="setActive(this, 'S11 Menu Peran - Teknisi')">S11 Menu Teknisi <span class="badge">S11</span></a>
+        <a class="nav-link" href="screens/S11_MenuPeran_Supervisor.html" target="previewFrame" onclick="setActive(this, 'S11 Menu Peran - Supervisor')">S11 Menu Supervisor <span class="badge">S11</span></a>
+        <a class="nav-link" href="screens/S11_ConfirmDialog_GantiPeran.html" target="previewFrame" onclick="setActive(this, 'S11 ConfirmDialog Ganti Peran')">S11 Dialog Ganti Peran <span class="badge">Dlg</span></a>
+      </div>
+
+      <!-- Beranda -->
+      <div class="nav-section">
+        <div class="nav-section-title">2. S02 Beranda Dashboard</div>
+        <a class="nav-link" href="screens/S02_Beranda_Supervisor.html" target="previewFrame" onclick="setActive(this, 'S02 Beranda - Supervisor')">Beranda Supervisor <span class="badge">Spv</span></a>
+        <a class="nav-link" href="screens/S02_Beranda_Leader.html" target="previewFrame" onclick="setActive(this, 'S02 Beranda - Leader')">Beranda Leader <span class="badge">Ldr</span></a>
+        <a class="nav-link" href="screens/S02_Beranda_Teknisi.html" target="previewFrame" onclick="setActive(this, 'S02 Beranda - Teknisi')">Beranda Teknisi <span class="badge">Tek</span></a>
+        <a class="nav-link" href="screens/S02_Beranda_Operator.html" target="previewFrame" onclick="setActive(this, 'S02 Beranda - Operator')">Beranda Operator <span class="badge">Op</span></a>
+        <a class="nav-link" href="screens/S02_Beranda_Loading.html" target="previewFrame" onclick="setActive(this, 'S02 Beranda - Loading')">Beranda Loading <span class="badge">State</span></a>
+        <a class="nav-link" href="screens/S02_Beranda_Error.html" target="previewFrame" onclick="setActive(this, 'S02 Beranda - Error')">Beranda Error <span class="badge">State</span></a>
+        <a class="nav-link" href="screens/S02_Beranda_Offline.html" target="previewFrame" onclick="setActive(this, 'S02 Beranda - Offline')">Beranda Offline <span class="badge">State</span></a>
+        <a class="nav-link" href="screens/S02_Beranda_DarkTheme.html" target="previewFrame" onclick="setActive(this, 'S02 Beranda - Dark Theme')">Beranda Dark Theme <span class="badge">Dark</span></a>
+      </div>
+
+      <!-- Monitoring Line & Mesin -->
+      <div class="nav-section">
+        <div class="nav-section-title">3. Monitoring Line & Mesin</div>
+        <a class="nav-link" href="screens/S03_MonitoringLine.html" target="previewFrame" onclick="setActive(this, 'S03 Monitoring Line')">S03 Monitoring Line <span class="badge">10 L</span></a>
+        <a class="nav-link" href="screens/S03_MonitoringLine_Empty.html" target="previewFrame" onclick="setActive(this, 'S03 Monitoring Line - Empty')">S03 Monitoring Empty <span class="badge">State</span></a>
+        <a class="nav-link" href="screens/S03_MonitoringLine_Error.html" target="previewFrame" onclick="setActive(this, 'S03 Monitoring Line - Error')">S03 Monitoring Error <span class="badge">State</span></a>
+        <a class="nav-link" href="screens/S03_MonitoringLine_DarkTheme.html" target="previewFrame" onclick="setActive(this, 'S03 Monitoring Line - Dark Theme')">S03 Monitoring Dark <span class="badge">Dark</span></a>
+        <a class="nav-link" href="screens/S04_DetailLine.html" target="previewFrame" onclick="setActive(this, 'S04 Detail Line 02')">S04 Detail Line 02 <span class="badge">S04</span></a>
+        <a class="nav-link" href="screens/S05_DetailMesin_Teknisi.html" target="previewFrame" onclick="setActive(this, 'S05 Detail Mesin 03 - Teknisi')">S05 Mesin (Teknisi) <span class="badge">S05</span></a>
+        <a class="nav-link" href="screens/S05_DetailMesin_Operator.html" target="previewFrame" onclick="setActive(this, 'S05 Detail Mesin 03 - Operator')">S05 Mesin (Operator) <span class="badge">S05</span></a>
+      </div>
+
+      <!-- Input Produksi & Rekap -->
+      <div class="nav-section">
+        <div class="nav-section-title">4. Input & Rekap Produksi</div>
+        <a class="nav-link" href="screens/S06_InputProduksi_Form.html" target="previewFrame" onclick="setActive(this, 'S06 Input Produksi Form')">S06 Form Produksi <span class="badge">Form</span></a>
+        <a class="nav-link" href="screens/S06_InputProduksi_ValidationError.html" target="previewFrame" onclick="setActive(this, 'S06 Input Produksi - Validation Error')">S06 Validation Error <span class="badge">Err</span></a>
+        <a class="nav-link" href="screens/S06_InputProduksi_Success.html" target="previewFrame" onclick="setActive(this, 'S06 Input Produksi - Sukses Snackbar')">S06 Sukses Snackbar <span class="badge">Snack</span></a>
+        <a class="nav-link" href="screens/S06_InputProduksi_Saving.html" target="previewFrame" onclick="setActive(this, 'S06 Input Produksi - Menyimpan')">S06 Menyimpan (Loading) <span class="badge">Load</span></a>
+        <a class="nav-link" href="screens/S06_RekapProduksi_Leader.html" target="previewFrame" onclick="setActive(this, 'S06 Rekap Produksi - Leader')">S06 Rekap (Leader) <span class="badge">Rekap</span></a>
+        <a class="nav-link" href="screens/S06_KirimanSaya_Operator.html" target="previewFrame" onclick="setActive(this, 'S06 Kiriman Saya - Operator')">S06 Kiriman Saya <span class="badge">Op</span></a>
+      </div>
+
+      <!-- Lapor Problem -->
+      <div class="nav-section">
+        <div class="nav-section-title">5. S07 Lapor Problem</div>
+        <a class="nav-link" href="screens/S07_LaporProblem_Form.html" target="previewFrame" onclick="setActive(this, 'S07 Lapor Problem - Form')">S07 Form Standar <span class="badge">Form</span></a>
+        <a class="nav-link" href="screens/S07_LaporProblem_Prefilled.html" target="previewFrame" onclick="setActive(this, 'S07 Lapor Problem - Prefilled Line 03 M05')">S07 Prefilled (L03/M05) <span class="badge">Auto</span></a>
+        <a class="nav-link" href="screens/S07_LaporProblem_ValidationError.html" target="previewFrame" onclick="setActive(this, 'S07 Lapor Problem - Validation Error')">S07 Validation Error <span class="badge">Err</span></a>
+        <a class="nav-link" href="screens/S07_LaporProblem_Sending.html" target="previewFrame" onclick="setActive(this, 'S07 Lapor Problem - Mengirim')">S07 Mengirim Laporan <span class="badge">Load</span></a>
+        <a class="nav-link" href="screens/S07_LaporProblem_Success.html" target="previewFrame" onclick="setActive(this, 'S07 Lapor Problem - Sukses Terkirim')">S07 Sukses Terkirim <span class="badge">Done</span></a>
+        <a class="nav-link" href="screens/S07_LaporProblem_PhotoUploadFailed.html" target="previewFrame" onclick="setActive(this, 'S07 Lapor Problem - Gagal Upload Foto')">S07 Gagal Upload Foto <span class="badge">Fail</span></a>
+        <a class="nav-link" href="screens/S07_LaporProblem_DarkTheme.html" target="previewFrame" onclick="setActive(this, 'S07 Lapor Problem - Dark Theme')">S07 Lapor Problem Dark <span class="badge">Dark</span></a>
+      </div>
+
+      <!-- Daftar & Detail Problem -->
+      <div class="nav-section">
+        <div class="nav-section-title">6. Daftar & Detail Problem</div>
+        <a class="nav-link" href="screens/S08_DaftarProblem.html" target="previewFrame" onclick="setActive(this, 'S08 Daftar Problem')">S08 Daftar Problem <span class="badge">S08</span></a>
+        <a class="nav-link" href="screens/S08_DaftarProblem_FilterSheet.html" target="previewFrame" onclick="setActive(this, 'S08 Filter Sheet Problem')">S08 Filter Sheet <span class="badge">Sheet</span></a>
+        <a class="nav-link" href="screens/S09_DetailProblem_Teknisi_Open.html" target="previewFrame" onclick="setActive(this, 'S09 Detail Problem - OPEN')">S09 Detail (OPEN) <span class="badge">Open</span></a>
+        <a class="nav-link" href="screens/S09_DetailProblem_Teknisi_InProgress.html" target="previewFrame" onclick="setActive(this, 'S09 Detail Problem - IN PROGRESS')">S09 Detail (IN PROGRESS) <span class="badge">Prog</span></a>
+        <a class="nav-link" href="screens/S09_DetailProblem_Supervisor.html" target="previewFrame" onclick="setActive(this, 'S09 Detail Problem - Supervisor')">S09 Detail Supervisor <span class="badge">Spv</span></a>
+        <a class="nav-link" href="screens/S09_DetailProblem_Operator.html" target="previewFrame" onclick="setActive(this, 'S09 Detail Problem - Operator Read-Only')">S09 Detail Operator <span class="badge">Op</span></a>
+        <a class="nav-link" href="screens/S09_ConfirmDialog_MulaiTangani.html" target="previewFrame" onclick="setActive(this, 'S09 ConfirmDialog Mulai Tangani')">S09 Dialog Mulai Tangani <span class="badge">Dlg</span></a>
+      </div>
+
+      <!-- Riwayat -->
+      <div class="nav-section">
+        <div class="nav-section-title">7. S10 Riwayat</div>
+        <a class="nav-link" href="screens/S10_Riwayat_Produksi.html" target="previewFrame" onclick="setActive(this, 'S10 Riwayat - Produksi')">S10 Riwayat Produksi <span class="badge">Prod</span></a>
+        <a class="nav-link" href="screens/S10_Riwayat_Problem.html" target="previewFrame" onclick="setActive(this, 'S10 Riwayat - Problem')">S10 Riwayat Problem <span class="badge">Prob</span></a>
+        <a class="nav-link" href="screens/S10_Riwayat_Teknisi.html" target="previewFrame" onclick="setActive(this, 'S10 Riwayat - Teknisi')">S10 Riwayat Teknisi <span class="badge">Tek</span></a>
+        <a class="nav-link" href="screens/S10_Riwayat_Operator.html" target="previewFrame" onclick="setActive(this, 'S10 Riwayat - Operator')">S10 Riwayat Operator <span class="badge">Op</span></a>
+        <a class="nav-link" href="screens/S10_Riwayat_Empty.html" target="previewFrame" onclick="setActive(this, 'S10 Riwayat - Empty State')">S10 Riwayat Kosong <span class="badge">Empty</span></a>
+        <a class="nav-link" href="screens/S10_Riwayat_FilterSheet.html" target="previewFrame" onclick="setActive(this, 'S10 Filter Sheet Riwayat')">S10 Filter Sheet <span class="badge">Sheet</span></a>
+      </div>
+
+      <!-- States Global -->
+      <div class="nav-section">
+        <div class="nav-section-title">8. States Global & Dialogs</div>
+        <a class="nav-link" href="screens/States_Dashboard_Skeleton.html" target="previewFrame" onclick="setActive(this, 'Dashboard Skeleton Loader')">Dashboard Skeleton <span class="badge">Skel</span></a>
+        <a class="nav-link" href="screens/States_Empty_Problem.html" target="previewFrame" onclick="setActive(this, 'Empty State Problem')">Empty State Problem <span class="badge">Empty</span></a>
+        <a class="nav-link" href="screens/States_Error_Network.html" target="previewFrame" onclick="setActive(this, 'Network Error State')">Network Error <span class="badge">Err</span></a>
+        <a class="nav-link" href="screens/States_Error_Server.html" target="previewFrame" onclick="setActive(this, 'Server Error State')">Server Error <span class="badge">Err</span></a>
+        <a class="nav-link" href="screens/States_ConfirmDialogs.html" target="previewFrame" onclick="setActive(this, 'ConfirmDialogs Grid')">ConfirmDialogs Grid <span class="badge">Dlg</span></a>
+      </div>
+
+      <!-- Components Reference -->
+      <div class="nav-section">
+        <div class="nav-section-title">9. Komponen Reusable (23)</div>
+        <a class="nav-link" href="components/StatusBadge.html" target="previewFrame" onclick="setActive(this, 'Component: StatusBadge')">StatusBadge (13 var)</a>
+        <a class="nav-link" href="components/RoleBadge.html" target="previewFrame" onclick="setActive(this, 'Component: RoleBadge')">RoleBadge (4 var)</a>
+        <a class="nav-link" href="components/PrimaryButton.html" target="previewFrame" onclick="setActive(this, 'Component: PrimaryButton')">PrimaryButton</a>
+        <a class="nav-link" href="components/SecondaryButton.html" target="previewFrame" onclick="setActive(this, 'Component: SecondaryButton')">SecondaryButton</a>
+        <a class="nav-link" href="components/AppTopBar.html" target="previewFrame" onclick="setActive(this, 'Component: AppTopBar')">AppTopBar</a>
+        <a class="nav-link" href="components/BottomNav.html" target="previewFrame" onclick="setActive(this, 'Component: BottomNav')">BottomNav (4 roles)</a>
+        <a class="nav-link" href="components/RoleCard.html" target="previewFrame" onclick="setActive(this, 'Component: RoleCard')">RoleCard</a>
+        <a class="nav-link" href="components/KpiCard.html" target="previewFrame" onclick="setActive(this, 'Component: KpiCard')">KpiCard</a>
+        <a class="nav-link" href="components/LineCard.html" target="previewFrame" onclick="setActive(this, 'Component: LineCard')">LineCard</a>
+        <a class="nav-link" href="components/CalcCard.html" target="previewFrame" onclick="setActive(this, 'Component: CalcCard')">CalcCard</a>
+        <a class="nav-link" href="components/LineRow.html" target="previewFrame" onclick="setActive(this, 'Component: LineRow')">LineRow</a>
+        <a class="nav-link" href="components/MachineRow.html" target="previewFrame" onclick="setActive(this, 'Component: MachineRow')">MachineRow</a>
+        <a class="nav-link" href="components/MachineStatusSummary.html" target="previewFrame" onclick="setActive(this, 'Component: MachineStatusSummary')">MachineStatusSummary</a>
+        <a class="nav-link" href="components/FilterChipRow.html" target="previewFrame" onclick="setActive(this, 'Component: FilterChipRow')">FilterChipRow</a>
+        <a class="nav-link" href="components/FormDropdown.html" target="previewFrame" onclick="setActive(this, 'Component: FormDropdown')">FormDropdown</a>
+        <a class="nav-link" href="components/FormDateTime.html" target="previewFrame" onclick="setActive(this, 'Component: FormDateTime')">FormDateTime</a>
+        <a class="nav-link" href="components/NumberField.html" target="previewFrame" onclick="setActive(this, 'Component: NumberField')">NumberField</a>
+        <a class="nav-link" href="components/PhotoPicker.html" target="previewFrame" onclick="setActive(this, 'Component: PhotoPicker')">PhotoPicker</a>
+        <a class="nav-link" href="components/Snackbar.html" target="previewFrame" onclick="setActive(this, 'Component: Snackbar')">Snackbar</a>
+        <a class="nav-link" href="components/ConfirmDialog.html" target="previewFrame" onclick="setActive(this, 'Component: ConfirmDialog')">ConfirmDialog</a>
+        <a class="nav-link" href="components/EmptyState.html" target="previewFrame" onclick="setActive(this, 'Component: EmptyState')">EmptyState</a>
+        <a class="nav-link" href="components/ErrorState.html" target="previewFrame" onclick="setActive(this, 'Component: ErrorState')">ErrorState</a>
+        <a class="nav-link" href="components/SkeletonLoader.html" target="previewFrame" onclick="setActive(this, 'Component: SkeletonLoader')">SkeletonLoader</a>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="topbar-title" id="currentTitle">S01 Pilih Peran (Mobile Frame 360x800)</div>
+      <div class="topbar-actions">
+        <a id="openNewTab" href="screens/S01_PilihPeran.html" target="_blank">Buka di Tab Baru ↗</a>
+      </div>
+    </div>
+    <div class="preview-container">
+      <div class="device-frame">
+        <iframe id="previewFrame" name="previewFrame" src="screens/S01_PilihPeran.html"></iframe>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function setActive(el, title) {
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('currentTitle').innerText = title + ' (Mobile Frame 360x800)';
+      document.getElementById('openNewTab').href = el.href;
+    }
+  </script>
+</body>
+</html>
+

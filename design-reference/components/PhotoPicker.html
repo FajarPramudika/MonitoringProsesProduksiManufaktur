@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #FFFFFF">
+    <div
+      data-pencil-name="PhotoPicker"
+      style="align-items: flex-start; background-color: #FFFFFF; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 16px; width: fit-content"
+    >
+      <div
+        data-pencil-name="PhotoPicker_empty"
+        style="align-items: center; background-color: #FFFFFF; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 6px; height: 104px; justify-content: center; outline-offset: -0.5px; outline: 1px dashed #D9DDE3; padding: 16px; width: 328px"
+      >
+        <svg
+          data-pencil-name="CameraIcon"
+          viewBox="0 0 32 32"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="photo_camera"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 32px; overflow: visible; width: 32px"
+        >
+          <path
+            d="M16 22.305q2.086 0 3.531-1.438 1.446-1.445 1.446-3.531 0-2.094-1.446-3.531-1.445-1.446-3.531-1.446-2.086 0-3.531 1.446-1.446 1.437-1.446 3.531 0 2.086 1.446 3.531 1.445 1.438 3.531 1.438zM16 20.977q-1.555 0-2.602-1.039-1.039-1.047-1.039-2.602 0-1.555 1.039-2.594 1.047-1.047 2.602-1.047 1.555 0 2.594 1.047 1.047 1.039 1.047 2.594 0 1.555-1.047 2.602-1.039 1.039-2.594 1.039zM6.156 26.664q-.922 0-1.539-.617-.617-.617-.617-1.531v-14.36q0-.922 .617-1.539 .617-.617 1.539-.617h3.938l2.468-2.664h6.875l2.469 2.664h3.938q.922 0 1.539 .617 .617 .617 .617 1.539v14.36q0 .914-.617 1.531-.617 .617-1.539 .617zM6.156 25.336h19.688q.359 0 .586-.227 .234-.234 .234-.593v-14.36q0-.359-.234-.586-.227-.234-.586-.234h-4.524l-2.461-2.672h-5.718l-2.461 2.672h-4.524q-.359 0-.594 .234-.226 .227-.226 .586v14.36q0 .359 .226 .593 .235 .227 .594 .227z"
+            fill="#1f4e9c"
+          />
+        </svg>
+        <div
+          data-pencil-name="PickerTitle"
+          style="box-sizing: border-box; color: #1F4E9C; font-family: Roboto, system-ui, sans-serif; font-size: 13px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          Tambah foto bukti problem (opsional)
+        </div>
+        <div
+          data-pencil-name="PickerSub"
+          style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          Ambil dari kamera atau galeri
+        </div>
+      </div>
+      <div
+        data-pencil-name="PhotoPicker_filled"
+        style="align-items: center; background-color: #FFFFFF; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 96px; justify-content: space-between; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 12px; width: 328px"
+      >
+        <div
+          data-pencil-name="PhotoThumbnail"
+          style="align-items: center; background-color: #ECEEF2; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 72px; justify-content: center; width: 72px"
+        >
+          <svg
+            data-pencil-name="ThumbIcon"
+            viewBox="0 0 32 32"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="image"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 32px; overflow: visible; width: 32px"
+          >
+            <path
+              d="M7.484 26.664q-.914 0-1.531-.617-.617-.617-.617-1.531v-17.032q0-.914 .617-1.531 .617-.617 1.531-.617h17.032q.914 0 1.531 .617 .617 .617 .617 1.531v17.032q0 .914-.617 1.531-.617 .617-1.531 .617zM7.484 25.336h17.032q.304 0 .562-.258 .258-.258 .258-.562v-17.032q0-.304-.258-.562-.258-.258-.562-.258h-17.032q-.304 0-.562 .258-.258 .258-.258 .562v17.032q0 .304 .258 .562 .258 .258 .562 .258zM10 22h12.203l-3.766-5.023-3.492 4.406-2.328-2.82zM6.664 25.336q0 0 0-.258 0-.258 0-.562v-17.032q0-.304 0-.562 0-.258 0-.258 0 0 0 .258 0 .258 0 .562v17.032q0 .304 0 .562 0 .258 0 .258z"
+              fill="#4b5563"
+            />
+          </svg>
+        </div>
+        <div
+          data-pencil-name="PhotoInfoCol"
+          style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; width: 180px"
+        >
+          <div
+            data-pencil-name="PhotoName"
+            style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 13px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; width: 100%"
+          >
+            foto_kerusakan_01.jpg
+          </div>
+          <div
+            data-pencil-name="PhotoMeta"
+            style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            1,4 MB - 24 Nov 10:15 WIB
+          </div>
+          <div
+            data-pencil-name="SavedBadge"
+            style="align-items: center; background-color: #E3F4E8; border-radius: 10px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; padding: 2px 6px; width: fit-content"
+          >
+            <svg
+              data-pencil-name="CheckIcon"
+              viewBox="0 0 12 12"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="check_circle"
+              data-icon-set="Material Symbols Outlined"
+              xmlns="http://www.w3.org/2000/svg"
+              style="box-sizing: border-box; flex-shrink: 0; height: 12px; overflow: visible; width: 12px"
+            >
+              <path
+                d="M5.282 7.954l3.197-3.199-.355-.352-2.842 2.842-1.427-1.424-.354 .355zM6.003 10.5q-.935 0-1.758-.354-.82-.355-1.43-.961-.606-.607-.961-1.427-.354-.823-.354-1.755 0-.935 .354-1.755 .355-.823 .961-1.43 .607-.609 1.427-.964 .823-.354 1.755-.354 .935 0 1.755 .354 .823 .355 1.43 .961 .609 .607 .964 1.43 .354 .82 .354 1.752 0 .935-.354 1.758-.355 .82-.961 1.43-.607 .606-1.43 .961-.82 .354-1.752 .354zM6 9.999q1.676 0 2.836-1.16 1.163-1.163 1.163-2.839 0-1.676-1.163-2.836-1.16-1.163-2.836-1.163-1.676 0-2.839 1.163-1.16 1.16-1.16 2.836 0 1.676 1.16 2.839 1.163 1.16 2.839 1.16z"
+                fill="#1b7f3b"
+              />
+            </svg>
+            <div
+              data-pencil-name="SavedText"
+              style="box-sizing: border-box; color: #1B7F3B; font-family: Roboto, system-ui, sans-serif; font-size: 10px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Tersimpan
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="DeleteButton"
+          style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 40px; justify-content: center; width: 40px"
+        >
+          <svg
+            data-pencil-name="DeleteIcon"
+            viewBox="0 0 20 20"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="delete"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 20px; overflow: visible; width: 20px"
+          >
+            <path
+              d="M6.348 16.665q-.562 0-.957-.391-.391-.395-.391-.952v-10.322h-.835v-.835h3.335v-.64h5v.64h3.335v.835h-.835v10.322q0 .572-.386 .957-.385 .386-.962 .386zM14.165 5h-8.33v10.322q0 .225 .142 .371 .146 .142 .371 .142h7.304q.196 0 .352-.161 .161-.161 .161-.352zM8.174 14.165h.835v-7.5h-.835zM10.991 14.165h.835v-7.5h-.835zM5.835 5v10.322q0 .225 0 .371 0 .142 0 .142 0 0 0-.142 0-.146 0-.371z"
+              fill="#b3261e"
+            />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

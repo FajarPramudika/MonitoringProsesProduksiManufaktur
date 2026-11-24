@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #F6F7F9">
+    <div
+      data-pencil-name="S01_PilihPeran"
+      style="align-items: flex-start; background-color: #F6F7F9; box-sizing: border-box; display: flex; flex-direction: column; gap: 0px; height: fit-content; justify-content: flex-start; overflow: hidden; width: 360px"
+    >
+      <div
+        data-pencil-name="StatusBar"
+        style="align-items: center; background-color: #FFFFFF; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 24px; justify-content: space-between; padding: 0px 16px; width: 360px"
+      >
+        <div
+          data-pencil-name="Clock"
+          style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          08:30
+        </div>
+        <div
+          data-pencil-name="StatusIcons"
+          style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; width: fit-content"
+        >
+          <svg
+            data-pencil-name="WifiIcon"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="wifi"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 14px; overflow: visible; width: 14px"
+          >
+            <path
+              d="M7 11.915q-.376 0-.639-.26-.26-.263-.26-.639 0-.376 .26-.636 .263-.263 .639-.263 .376 0 .636 .263 .263 .26 .263 .636 0 .376-.263 .639-.26 .26-.636 .26zM3.705 8.955l-.598-.605q.759-.759 1.75-1.189 .995-.431 2.146-.431 1.149 0 2.14 .434 .991 .431 1.75 1.193l-.598 .598q-.639-.642-1.487-1.005-.844-.366-1.808-.366-.964 0-1.812 .366-.844 .363-1.483 1.005zM1.224 6.474l-.595-.595q1.217-1.227 2.84-1.938 1.627-.711 3.531-.711 1.904 0 3.527 .711 1.627 .711 2.844 1.938l-.595 .595q-1.124-1.121-2.604-1.754-1.48-.636-3.172-.636-1.692 0-3.172 .636-1.48 .633-2.604 1.754z"
+              fill="#111827"
+            />
+          </svg>
+          <svg
+            data-pencil-name="SignalIcon"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="signal_cellular_alt"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 14px; overflow: visible; width: 14px"
+          >
+            <path
+              d="M3.5 11.084v-2.334h.943v2.334zM6.887 11.084v-5.25h.944v5.25zM10.141 11.084v-8.168h.943v8.168z"
+              fill="#111827"
+            />
+          </svg>
+          <svg
+            data-pencil-name="BatteryIcon"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="battery_full"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 14px; overflow: visible; width: 14px"
+          >
+            <path
+              d="M5.072 12.25q-.205 0-.338-.133-.133-.137-.133-.339v-8.692q0-.201 .133-.335 .137-.136 .335-.136h.943v-.865h1.976v.865h.943q.202 0 .335 .136 .133 .134 .133 .335v8.692q0 .202-.136 .339-.134 .133-.332 .133z"
+              fill="#111827"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="PilihPeranContent"
+        style="align-items: flex-start; background-color: #F6F7F9; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 16px; height: fit-content; justify-content: flex-start; padding: 24px 20px; width: 360px"
+      >
+        <div
+          data-pencil-name="TitleBox"
+          style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; width: 320px"
+        >
+          <div
+            data-pencil-name="AppName"
+            style="box-sizing: border-box; color: #1F4E9C; font-family: Roboto, system-ui, sans-serif; font-size: 20px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            Manufacturing Production Monitoring
+          </div>
+          <div
+            data-pencil-name="AppSub"
+            style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 13px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            Pilih peran Anda untuk melanjutkan
+          </div>
+        </div>
+        <div
+          data-pencil-name="Field_Nama"
+          style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 56px; justify-content: space-between; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 0px 16px; width: 320px"
+        >
+          <div
+            data-pencil-name="TC"
+            style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 2px; height: fit-content; justify-content: flex-start; width: fit-content"
+          >
+            <div
+              data-pencil-name="L"
+              style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Nama Pengguna (Opsional)
+            </div>
+            <div
+              data-pencil-name="V"
+              style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 14px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Budi Santoso
+            </div>
+          </div>
+          <svg
+            data-pencil-name="I"
+            viewBox="0 0 20 20"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="badge"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 20px; overflow: visible; width: 20px"
+          >
+            <path
+              d="M3.848 17.5q-.577 0-.962-.386-.386-.385-.386-.962v-8.139q0-.576 .386-.962 .385-.386 .962-.386h4.487v-3.33q0-.352 .239-.591 .239-.244 .591-.244h1.67q.352 0 .591 .244 .239 .239 .239 .591v3.33h4.487q.577 0 .962 .386 .386 .386 .386 .962v8.139q0 .577-.386 .962-.385 .386-.962 .386zM3.848 16.665h12.304q.225 0 .367-.142 .146-.146 .146-.371v-8.139q0-.225-.146-.367-.142-.146-.367-.146h-4.487v.64q0 .337-.249 .586-.249 .249-.581 .249h-1.67q-.332 0-.581-.249-.249-.249-.249-.586v-.64h-4.487q-.225 0-.371 .146-.142 .142-.142 .367v8.139q0 .225 .142 .371 .146 .142 .371 .142zM5.259 14.521h4.482v-.122q0-.288-.156-.527-.156-.239-.43-.371-.4-.171-.815-.254-.41-.088-.84-.088-.43 0-.845 .088-.41 .083-.81 .254-.274 .132-.43 .371-.156 .239-.156 .527zM11.665 13.237h3.335v-.737h-3.335zM7.5 12.5q.41 0 .698-.293 .293-.293 .293-.698 0-.41-.293-.703-.288-.293-.698-.293-.41 0-.703 .293-.288 .293-.288 .703 0 .405 .288 .698 .293 .293 .703 .293zM11.665 11.25h3.335v-.737h-3.335zM9.165 8.14h1.67v-4.805h-1.67z"
+              fill="#5b6472"
+            />
+          </svg>
+        </div>
+        <div
+          data-pencil-name="RoleCardsList"
+          style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 12px; height: fit-content; justify-content: flex-start; width: 320px"
+        >
+          <div
+            data-pencil-name="RoleCard_Operator"
+            style="align-items: center; background-color: #FFFFFF; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 84px; justify-content: space-between; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 14px 16px; width: 320px"
+          >
+            <div
+              data-pencil-name="Left"
+              style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 12px; height: fit-content; justify-content: flex-start; width: fit-content"
+            >
+              <div
+                data-pencil-name="IconCircle"
+                style="align-items: center; background-color: #DCE6F7; border-radius: 24px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 48px; justify-content: center; width: 48px"
+              >
+                <svg
+                  data-pencil-name="I"
+                  viewBox="0 0 24 24"
+                  preserveAspectRatio="xMidYMid meet"
+                  data-icon-name="person"
+                  data-icon-set="Material Symbols Outlined"
+                  xmlns="http://www.w3.org/2000/svg"
+                  style="box-sizing: border-box; flex-shrink: 0; height: 24px; overflow: visible; width: 24px"
+                >
+                  <path
+                    d="M12 11.385q-1.236 0-2.121-.879-.879-.885-.879-2.121 0-1.237 .879-2.115 .885-.885 2.121-.885 1.236 0 2.115 .885 .885 .878 .885 2.115 0 1.236-.885 2.121-.879 .879-2.115 .879zM4.998 18.615v-1.646q0-.621 .357-1.16 .364-.539 .973-.838 1.418-.674 2.836-1.014 1.418-.34 2.836-.34 1.418 0 2.836 .34 1.418 .34 2.836 1.014 .609 .299 .967 .838 .363 .539 .363 1.16v1.646zM6 17.613h12v-.644q0-.334-.217-.621-.211-.293-.592-.498-1.236-.598-2.548-.914-1.307-.323-2.643-.323-1.336 0-2.648 .323-1.307 .316-2.543 .914-.381 .205-.598 .498-.211 .287-.211 .621zM12 10.383q.826 0 1.412-.586 .586-.586 .586-1.412 0-.826-.586-1.412-.586-.586-1.412-.586-.826 0-1.412 .586-.586 .586-.586 1.412 0 .826 .586 1.412 .586 .586 1.412 .586z"
+                    fill="#1f4e9c"
+                  />
+                </svg>
+              </div>
+              <div
+                data-pencil-name="TextCol"
+                style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 3px; height: fit-content; justify-content: flex-start; width: 210px"
+              >
+                <div
+                  data-pencil-name="RoleName"
+                  style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+                >
+                  Operator
+                </div>
+                <div
+                  data-pencil-name="RoleDuty"
+                  style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+                >
+                  Input produksi dan lapor problem
+                </div>
+              </div>
+            </div>
+            <svg
+              data-pencil-name="Arrow"
+              viewBox="0 0 20 20"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="chevron_right"
+              data-icon-set="Material Symbols Outlined"
+              xmlns="http://www.w3.org/2000/svg"
+              style="box-sizing: border-box; flex-shrink: 0; height: 20px; overflow: visible; width: 20px"
+            >
+              <path
+                d="M11.079 10l-3.838-3.833 .591-.591 4.424 4.424-4.424 4.424-.591-.591z"
+                fill="#9aa3af"
+              />
+            </svg>
+          </div>
+          <div
+            data-pencil-name="RoleCard_Leader"
+            style="align-items: center; background-color: #FFFFFF; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 84px; justify-content: space-between; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 14px 16px; width: 320px"
+          >
+            <div
+              data-pencil-name="Left"
+              style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 12px; height: fit-content; justify-content: flex-start; width: fit-content"
+            >
+              <div
+                data-pencil-name="IconCircle"
+                style="align-items: center; background-color: #E3EEFB; border-radius: 24px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 48px; justify-content: center; width: 48px"
+              >
+                <svg
+                  data-pencil-name="I"
+                  viewBox="0 0 24 24"
+                  preserveAspectRatio="xMidYMid meet"
+                  data-icon-name="groups"
+                  data-icon-set="Material Symbols Outlined"
+                  xmlns="http://www.w3.org/2000/svg"
+                  style="box-sizing: border-box; flex-shrink: 0; height: 24px; overflow: visible; width: 24px"
+                >
+                  <path
+                    d="M1.002 17.578v-.867q0-.92 .984-1.523 .985-.61 2.532-.61 .228 0 .492 .024 .263 .017 .556 .07-.234 .41-.345 .844-.106 .427-.106 .861v1.201zM7.002 17.578v-1.125q0-.603 .346-1.101 .351-.504 1.037-.873 .685-.364 1.594-.545 .914-.182 2.015-.182 1.119 0 2.027 .182 .915 .181 1.6 .545 .686 .369 1.031 .873 .346 .498 .346 1.101v1.125zM18.885 17.578v-1.195q0-.481-.106-.903-.105-.421-.316-.808 .316-.053 .562-.07 .252-.024 .475-.024 1.553 0 2.525 .604 .973 .603 .973 1.529v.867zM8.027 16.576h7.952v-.211q-.059-.709-1.172-1.16-1.108-.457-2.807-.457-1.699 0-2.813 .457-1.107 .451-1.16 1.16zM4.512 13.635q-.586 0-1.002-.416-.416-.422-.416-1.008 0-.58 .416-.99 .422-.41 1.008-.41 .58 0 1.002 .41 .421 .41 .421 .996 0 .568-.41 .996-.41 .422-1.019 .422zM19.5 13.635q-.574 0-1.002-.422-.422-.428-.422-.996 0-.586 .422-.996 .428-.41 1.008-.41 .592 0 1.002 .41 .416 .41 .416 .99 0 .586-.41 1.008-.41 .416-1.014 .416zM12.006 13.002q-.908 0-1.553-.639-.644-.644-.644-1.552 0-.938 .638-1.565 .639-.633 1.553-.633 .932 0 1.559 .633 .632 .627 .632 1.553 0 .914-.627 1.558-.627 .645-1.558 .645zM12.012 12q.492 0 .832-.352 .345-.357 .345-.849 0-.492-.345-.838-.34-.346-.844-.346-.48 0-.838 .346-.351 .34-.351 .85 0 .48 .351 .837 .358 .352 .85 .352z"
+                    fill="#1565c0"
+                  />
+                </svg>
+              </div>
+              <div
+                data-pencil-name="TextCol"
+                style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 3px; height: fit-content; justify-content: flex-start; width: 210px"
+              >
+                <div
+                  data-pencil-name="RoleName"
+                  style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+                >
+                  Leader
+                </div>
+                <div
+                  data-pencil-name="RoleDuty"
+                  style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+                >
+                  Input produksi, rekap, dan pantau line
+                </div>
+              </div>
+            </div>
+            <svg
+              data-pencil-name="Arrow"
+              viewBox="0 0 20 20"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="chevron_right"
+              data-icon-set="Material Symbols Outlined"
+              xmlns="http://www.w3.org/2000/svg"
+              style="box-sizing: border-box; flex-shrink: 0; height: 20px; overflow: visible; width: 20px"
+            >
+              <path
+                d="M11.079 10l-3.838-3.833 .591-.591 4.424 4.424-4.424 4.424-.591-.591z"
+                fill="#9aa3af"
+              />
+            </svg>
+          </div>
+          <div
+            data-pencil-name="RoleCard_Teknisi"
+            style="align-items: center; background-color: #FFFFFF; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 84px; justify-content: space-between; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 14px 16px; width: 320px"
+          >
+            <div
+              data-pencil-name="Left"
+              style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 12px; height: fit-content; justify-content: flex-start; width: fit-content"
+            >
+              <div
+                data-pencil-name="IconCircle"
+                style="align-items: center; background-color: #FDF0DC; border-radius: 24px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 48px; justify-content: center; width: 48px"
+              >
+                <svg
+                  data-pencil-name="I"
+                  viewBox="0 0 24 24"
+                  preserveAspectRatio="xMidYMid meet"
+                  data-icon-name="engineering"
+                  data-icon-set="Material Symbols Outlined"
+                  xmlns="http://www.w3.org/2000/svg"
+                  style="box-sizing: border-box; flex-shrink: 0; height: 24px; overflow: visible; width: 24px"
+                >
+                  <path
+                    d="M1.916 20.191v-1.646q0-.65 .346-1.16 .351-.516 .984-.832 1.219-.615 2.701-.985 1.489-.375 2.971-.375 1.482 0 2.965 .375 1.482 .37 2.701 .985 .633 .316 .978 .832 .352 .51 .352 1.16v1.646zM2.918 19.189h12v-.644q0-.41-.234-.674-.235-.264-.575-.445-.937-.487-2.355-.862-1.412-.375-2.836-.375-1.43 0-2.842 .375-1.412 .375-2.355 .862-.34 .181-.575 .445-.228 .264-.228 .674zM8.918 12.961q-1.289 0-2.145-.856-.855-.861-.855-2.261h-.217q-.164 0-.275-.106-.106-.111-.106-.275 0-.17 .106-.275 .111-.112 .275-.112h.217q.035-.762 .316-1.383 .282-.621 .914-1.183v.949q0 .17 .106 .281 .111 .106 .275 .106 .17 0 .276-.106 .111-.111 .111-.281v-1.307q.205-.076 .463-.134 .264-.059 .539-.059 .269 0 .527 .059 .264 .058 .469 .134v1.307q0 .17 .106 .281 .111 .106 .281 .106 .164 0 .275-.106 .111-.111 .111-.281v-.949q.645 .562 .915 1.183 .275 .621 .316 1.383h.211q.164 0 .269 .112 .112 .105 .112 .275 0 .164-.112 .275-.105 .106-.269 .106h-.211q0 1.4-.861 2.261-.856 .856-2.139 .856zM8.918 11.959q.861 0 1.43-.568 .568-.569 .568-1.43h-4.002q0 .861 .568 1.43 .569 .568 1.436 .568zM16.453 14.848l-.07-.715q-.194-.047-.399-.158-.199-.112-.345-.258l-.662 .293-.387-.674 .592-.422q-.041-.111-.041-.205 0-.094 0-.211 0-.111 0-.193 0-.088 .041-.223l-.592-.422 .387-.668 .662 .287q.14-.134 .345-.246 .205-.117 .399-.17l.07-.709h.768l.076 .709q.187 .053 .392 .17 .211 .112 .352 .246l.656-.287 .387 .668-.586 .422q.035 .135 .035 .223 0 .082 0 .193 0 .117 0 .211 0 .094-.035 .205l.586 .422-.387 .674-.656-.293q-.146 .146-.352 .258-.205 .111-.392 .158l-.076 .715zM16.84 13.406q.375 0 .639-.263 .263-.264 .263-.645 0-.375-.263-.639-.264-.263-.639-.263-.381 0-.645 .263-.258 .264-.258 .639 0 .381 .258 .645 .264 .263 .645 .263zM18.867 9.422l-.082-.779q-.281-.059-.598-.229-.31-.17-.498-.416l-.744 .316-.427-.744 .656-.48q-.053-.141-.07-.293-.018-.152-.018-.299 0-.141 .018-.293 .017-.152 .07-.299l-.656-.48 .427-.738 .744 .31q.188-.246 .498-.416 .317-.17 .598-.223l.082-.785h.862l.087 .785q.282 .053 .592 .223 .317 .17 .504 .416l.744-.31 .428 .738-.656 .48q.047 .147 .064 .299 .024 .152 .024 .293 0 .147-.024 .299-.017 .152-.064 .293l.656 .48-.428 .744-.744-.316q-.187 .246-.504 .416-.31 .17-.592 .229l-.087 .779zM19.301 7.863q.58 0 .972-.386 .393-.393 .393-.979 0-.58-.393-.973-.392-.392-.972-.392-.586 0-.979 .392-.386 .393-.386 .973 0 .586 .386 .979 .393 .386 .979 .386z"
+                    fill="#b45309"
+                  />
+                </svg>
+              </div>
+              <div
+                data-pencil-name="TextCol"
+                style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 3px; height: fit-content; justify-content: flex-start; width: 210px"
+              >
+                <div
+                  data-pencil-name="RoleName"
+                  style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+                >
+                  Teknisi
+                </div>
+                <div
+                  data-pencil-name="RoleDuty"
+                  style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+                >
+                  Tangani problem dan ubah status
+                </div>
+              </div>
+            </div>
+            <svg
+              data-pencil-name="Arrow"
+              viewBox="0 0 20 20"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="chevron_right"
+              data-icon-set="Material Symbols Outlined"
+              xmlns="http://www.w3.org/2000/svg"
+              style="box-sizing: border-box; flex-shrink: 0; height: 20px; overflow: visible; width: 20px"
+            >
+              <path
+                d="M11.079 10l-3.838-3.833 .591-.591 4.424 4.424-4.424 4.424-.591-.591z"
+                fill="#9aa3af"
+              />
+            </svg>
+          </div>
+          <div
+            data-pencil-name="RoleCard_Supervisor"
+            style="align-items: center; background-color: #FFFFFF; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 84px; justify-content: space-between; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 14px 16px; width: 320px"
+          >
+            <div
+              data-pencil-name="Left"
+              style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 12px; height: fit-content; justify-content: flex-start; width: fit-content"
+            >
+              <div
+                data-pencil-name="IconCircle"
+                style="align-items: center; background-color: #E3F4E8; border-radius: 24px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 48px; justify-content: center; width: 48px"
+              >
+                <svg
+                  data-pencil-name="I"
+                  viewBox="0 0 24 24"
+                  preserveAspectRatio="xMidYMid meet"
+                  data-icon-name="supervisor_account"
+                  data-icon-set="Material Symbols Outlined"
+                  xmlns="http://www.w3.org/2000/svg"
+                  style="box-sizing: border-box; flex-shrink: 0; height: 24px; overflow: visible; width: 24px"
+                >
+                  <path
+                    d="M16.887 13.617q-.821 0-1.412-.592-.592-.591-.592-1.412 0-.814 .592-1.406 .591-.592 1.412-.592 .814 0 1.406 .592 .592 .592 .592 1.406 0 .821-.592 1.412-.592 .592-1.406 .592zM12.387 18.615v-.902q0-.463 .228-.838 .235-.381 .662-.551 .844-.351 1.746-.527 .909-.182 1.864-.182 .914 0 1.816 .182 .908 .176 1.787 .527 .428 .17 .662 .551 .235 .375 .235 .838v.902zM9.615 11.385q-1.236 0-2.121-.879-.879-.885-.879-2.121 0-1.237 .879-2.115 .885-.885 2.121-.885 1.237 0 2.115 .885 .885 .878 .885 2.115 0 1.236-.885 2.121-.878 .879-2.115 .879zM2.613 18.615v-1.646q0-.651 .358-1.19 .357-.545 .972-.808 1.33-.668 2.76-1.008 1.43-.346 2.912-.346 .604 0 1.207 .065 .61 .058 1.219 .164-.217 .222-.434 .445-.211 .223-.421 .445-.393-.076-.786-.099-.392-.024-.785-.024-1.353 0-2.678 .293-1.318 .293-2.513 .944-.328 .181-.569 .457-.24 .269-.24 .662v.644h6v1.002zM9.615 10.383q.826 0 1.412-.586 .586-.586 .586-1.412 0-.826-.586-1.412-.586-.586-1.412-.586-.826 0-1.412 .586-.586 .586-.586 1.412 0 .826 .586 1.412 .586 .586 1.412 .586z"
+                    fill="#1b7f3b"
+                  />
+                </svg>
+              </div>
+              <div
+                data-pencil-name="TextCol"
+                style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 3px; height: fit-content; justify-content: flex-start; width: 210px"
+              >
+                <div
+                  data-pencil-name="RoleName"
+                  style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+                >
+                  Supervisor
+                </div>
+                <div
+                  data-pencil-name="RoleDuty"
+                  style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+                >
+                  Pantau seluruh line dan histori
+                </div>
+              </div>
+            </div>
+            <svg
+              data-pencil-name="Arrow"
+              viewBox="0 0 20 20"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="chevron_right"
+              data-icon-set="Material Symbols Outlined"
+              xmlns="http://www.w3.org/2000/svg"
+              style="box-sizing: border-box; flex-shrink: 0; height: 20px; overflow: visible; width: 20px"
+            >
+              <path
+                d="M11.079 10l-3.838-3.833 .591-.591 4.424 4.424-4.424 4.424-.591-.591z"
+                fill="#9aa3af"
+              />
+            </svg>
+          </div>
+        </div>
+        <div
+          data-pencil-name="FooterNote"
+          style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: center; width: 320px"
+        >
+          Ketuk salah satu kartu peran untuk langsung masuk ke Beranda tanpa kata sandi.
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

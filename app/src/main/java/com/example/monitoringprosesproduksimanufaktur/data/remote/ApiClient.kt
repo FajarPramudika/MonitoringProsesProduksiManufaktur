@@ -7,11 +7,13 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
+import com.example.monitoringprosesproduksimanufaktur.BuildConfig
+
 object ApiClient {
-    // Default emulator loopback host. If using physical device, change or set via SharedPreferences
+    // Default emulator loopback host from BuildConfig. If using physical device, change or set via SharedPreferences
     private const val PREFS_NAME = "mes_network_settings"
     private const val KEY_BASE_URL = "custom_base_url"
-    const val DEFAULT_BASE_URL = "http://10.0.2.2:3000/api/"
+    val DEFAULT_BASE_URL: String = if (BuildConfig.BASE_URL.endsWith("/")) "${BuildConfig.BASE_URL}api/" else "${BuildConfig.BASE_URL}/api/"
 
     private var retrofit: Retrofit? = null
     private var currentBaseUrl: String = DEFAULT_BASE_URL

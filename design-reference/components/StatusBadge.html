@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #FFFFFF">
+    <div
+      data-pencil-name="StatusBadge"
+      style="align-items: flex-start; background-color: #FFFFFF; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 16px; width: fit-content"
+    >
+      <div
+        data-pencil-name="Badge_machine_running"
+        style="align-items: center; background-color: #E3F4E8; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="play_circle"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M7.501 11.681l4.18-2.681-4.18-2.681zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.514 0 4.254-1.741 1.745-1.744 1.745-4.258 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-2.514 0-4.258 1.745-1.741 1.74-1.741 4.254 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741z"
+            fill="#1b7f3b"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #1B7F3B; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          RUNNING
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_machine_stop"
+        style="align-items: center; background-color: #FBE5E3; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="stop_circle"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M6.376 11.624h5.248v-5.248h-5.248zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.514 0 4.254-1.741 1.745-1.744 1.745-4.258 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-2.514 0-4.258 1.745-1.741 1.74-1.741 4.254 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741z"
+            fill="#b3261e"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #B3261E; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          STOP
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_machine_problem"
+        style="align-items: center; background-color: #FDF0DC; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="warning"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M2.048 14.999l6.952-11.998 6.952 11.998zM3.335 14.251h11.33l-5.665-9.751zM9 13.21q.198 0 .33-.132 .131-.132 .131-.329 0-.194-.131-.326-.132-.136-.33-.136-.198 0-.33 .136-.131 .132-.131 .326 0 .197 .131 .329 .132 .132 .33 .132zM8.626 11.54h.748v-3.753h-.748z"
+            fill="#b45309"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #B45309; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          PROBLEM
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_machine_maintenance"
+        style="align-items: center; background-color: #ECEEF2; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="build"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M13.355 15.381l-4.913-4.922q-.422 .193-.857 .308-.435 .109-.923 .109-1.718 0-2.922-1.204-1.2-1.204-1.2-2.922 0-.488 .105-.936 .11-.453 .317-.866l2.65 2.619 1.872-1.867-2.593-2.624q.413-.206 .848-.329 .44-.123 .923-.123 1.718 0 2.922 1.204 1.205 1.204 1.205 2.922 0 .519-.106 .954-.101 .435-.312 .821l4.922 4.913q.167 .172 .167 .418 0 .246-.163 .409l-1.147 1.147q-.167 .167-.4 .153-.228-.017-.395-.184zM13.768 14.726l.866-.87-5.19-5.186q.294-.404 .444-.9 .149-.501 .149-1.02 0-1.371-1.059-2.457-1.059-1.085-2.72-.878l1.863 1.863q.18 .18 .18 .422 0 .241-.18 .426l-2.083 2.079q-.18 .184-.426 .184-.242 0-.422-.184l-1.863-1.864q-.163 1.82 .936 2.804 1.103 .98 2.399 .98 .497 0 .993-.141 .501-.145 .923-.448z"
+            fill="#4b5563"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #4B5563; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          MAINTENANCE
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_line_achieved"
+        style="align-items: center; background-color: #E3F4E8; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="check_circle"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M7.923 11.931l4.795-4.799-.532-.527-4.263 4.263-2.14-2.136-.532 .532zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.514 0 4.254-1.741 1.745-1.744 1.745-4.258 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-2.514 0-4.258 1.745-1.741 1.74-1.741 4.254 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741z"
+            fill="#1b7f3b"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #1B7F3B; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          ACHIEVED
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_line_on_progress"
+        style="align-items: center; background-color: #E3EEFB; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="pending"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M5.247 9.751q.312 0 .532-.219 .22-.22 .22-.532 0-.312-.22-.532-.216-.219-.528-.219-.312 0-.531 .219-.22 .22-.22 .532 0 .312 .215 .532 .22 .219 .532 .219zM9 9.751q.312 0 .532-.219 .219-.22 .219-.532 0-.312-.219-.532-.22-.219-.532-.219-.312 0-.532 .219-.219 .22-.219 .532 0 .312 .219 .532 .22 .219 .532 .219zM12.749 9.751q.312 0 .531-.219 .22-.22 .22-.532 0-.312-.22-.532-.215-.219-.527-.219-.312 0-.532 .219-.22 .22-.22 .532 0 .312 .216 .532 .22 .219 .532 .219zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.514 0 4.254-1.741 1.745-1.744 1.745-4.258 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-2.514 0-4.258 1.745-1.741 1.74-1.741 4.254 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741z"
+            fill="#1565c0"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #1565C0; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          ON PROGRESS
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_line_behind_target"
+        style="align-items: center; background-color: #FBE5E3; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="trending_down"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M12.001 12.823v-.751h2.497l-4.518-4.452-3.001 2.997-4.729-4.763 .532-.532 4.197 4.197 3.001-3.002 5.019 5.023v-2.47h.751v3.753z"
+            fill="#b3261e"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #B3261E; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          BEHIND TARGET
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_problem_open"
+        style="align-items: center; background-color: #FBE5E3; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="error"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M9 12.344q.198 0 .33-.132 .131-.131 .131-.329 0-.194-.131-.325-.132-.137-.33-.137-.198 0-.33 .137-.131 .131-.131 .325 0 .198 .131 .329 .132 .132 .33 .132zM8.626 9.866h.748v-4.5h-.748zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.514 0 4.254-1.741 1.745-1.744 1.745-4.258 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-2.514 0-4.258 1.745-1.741 1.74-1.741 4.254 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741z"
+            fill="#b3261e"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #B3261E; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          OPEN
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_problem_in_progress"
+        style="align-items: center; background-color: #FDF0DC; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="schedule"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M11.733 12.265l.532-.532-2.891-2.891v-3.591h-.748v3.903zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.492 0 4.245-1.754 1.754-1.753 1.754-4.245 0-2.492-1.754-4.245-1.753-1.754-4.245-1.754-2.492 0-4.245 1.754-1.754 1.753-1.754 4.245 0 2.492 1.754 4.245 1.753 1.754 4.245 1.754z"
+            fill="#b45309"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #B45309; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          IN PROGRESS
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_problem_resolved"
+        style="align-items: center; background-color: #E3F4E8; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="task_alt"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .914-.915 2.145-1.446 1.23-.532 2.632-.532 1.151 0 2.18 .356 1.028 .356 1.872 .993l-.536 .558q-.743-.549-1.635-.852-.888-.304-1.881-.304-2.492 0-4.245 1.754-1.754 1.753-1.754 4.245 0 2.492 1.754 4.245 1.753 1.754 4.245 1.754 2.492 0 4.245-1.754 1.754-1.753 1.754-4.245 0-.453-.066-.888-.066-.435-.198-.848l.598-.611q.206 .554 .312 1.143 .105 .584 .105 1.204 0 1.402-.532 2.632-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM7.923 11.931l-2.672-2.667 .532-.532 2.14 2.136 7.295-7.3 .532 .528z"
+            fill="#1b7f3b"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #1B7F3B; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          RESOLVED
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_impact_stop_produksi"
+        style="align-items: center; background-color: #FBE5E3; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="block"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q1.099 0 2.114-.383 1.019-.387 1.85-1.12l-8.46-8.46q-.716 .831-1.111 1.85-.392 1.015-.392 2.114 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741zM13.496 12.964q.733-.831 1.116-1.846 .387-1.019 .387-2.118 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-1.103 0-2.127 .378-1.019 .378-1.837 1.125z"
+            fill="#b3261e"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #B3261E; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          Stop Produksi
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_impact_reduced_speed"
+        style="align-items: center; background-color: #FDF0DC; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="speed"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M8.068 11.395q.348 .347 .892 .316 .55-.03 .8-.391l3.942-5.493-5.519 3.911q-.378 .251-.422 .778-.04 .527 .307 .879zM9 3.749q1.033 0 1.881 .254 .852 .251 1.692 .769l-.69 .466q-.659-.36-1.371-.549-.708-.189-1.512-.189-2.492 0-4.245 1.753-1.754 1.754-1.754 4.246 0 .791 .216 1.56 .215 .764 .606 1.441h10.354q.43-.712 .624-1.481 .198-.769 .198-1.595 0-.673-.176-1.42-.172-.747-.545-1.388l.466-.69q.549 .94 .773 1.766 .229 .827 .233 1.723 .004 .971-.215 1.811-.22 .835-.681 1.687-.093 .15-.277 .246-.181 .092-.4 .092h-10.354q-.206 0-.382-.101-.176-.101-.295-.294-.373-.659-.637-1.481-.259-.826-.259-1.876 0-1.38 .523-2.606 .527-1.231 1.433-2.154 .909-.923 2.148-1.454 1.24-.536 2.646-.536z"
+            fill="#b45309"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #B45309; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          Reduced Speed
+        </div>
+      </div>
+      <div
+        data-pencil-name="Badge_impact_minor"
+        style="align-items: center; background-color: #ECEEF2; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; padding: 4px 10px; width: fit-content"
+      >
+        <svg
+          data-pencil-name="StatusIcon"
+          viewBox="0 0 18 18"
+          preserveAspectRatio="xMidYMid meet"
+          data-icon-name="info"
+          data-icon-set="Material Symbols Outlined"
+          xmlns="http://www.w3.org/2000/svg"
+          style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+        >
+          <path
+            d="M8.626 12.375h.748v-4.126h-.748zM9 7.181q.198 0 .33-.132 .131-.132 .131-.33 0-.193-.131-.325-.132-.136-.33-.136-.198 0-.33 .136-.131 .132-.131 .325 0 .198 .131 .33 .132 .132 .33 .132zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.514 0 4.254-1.741 1.745-1.744 1.745-4.258 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-2.514 0-4.258 1.745-1.741 1.74-1.741 4.254 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741z"
+            fill="#4b5563"
+          />
+        </svg>
+        <div
+          data-pencil-name="StatusLabel"
+          style="box-sizing: border-box; color: #4B5563; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          Minor
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #F6F7F9">
+    <div
+      data-pencil-name="S09_ConfirmDialog_MulaiTangani"
+      style="align-items: flex-start; background-color: #F6F7F9; box-sizing: border-box; display: flex; flex-direction: column; gap: 0px; height: fit-content; justify-content: flex-start; overflow: hidden; position: relative; width: 360px"
+    >
+      <div
+        data-pencil-name="StatusBar"
+        style="align-items: center; background-color: #FFFFFF; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 24px; justify-content: space-between; padding: 0px 16px; position: relative; width: 360px; z-index: 0"
+      >
+        <div
+          data-pencil-name="Clock"
+          style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          08:30
+        </div>
+        <div
+          data-pencil-name="StatusIcons"
+          style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; width: fit-content"
+        >
+          <svg
+            data-pencil-name="WifiIcon"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="wifi"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 14px; overflow: visible; width: 14px"
+          >
+            <path
+              d="M7 11.915q-.376 0-.639-.26-.26-.263-.26-.639 0-.376 .26-.636 .263-.263 .639-.263 .376 0 .636 .263 .263 .26 .263 .636 0 .376-.263 .639-.26 .26-.636 .26zM3.705 8.955l-.598-.605q.759-.759 1.75-1.189 .995-.431 2.146-.431 1.149 0 2.14 .434 .991 .431 1.75 1.193l-.598 .598q-.639-.642-1.487-1.005-.844-.366-1.808-.366-.964 0-1.812 .366-.844 .363-1.483 1.005zM1.224 6.474l-.595-.595q1.217-1.227 2.84-1.938 1.627-.711 3.531-.711 1.904 0 3.527 .711 1.627 .711 2.844 1.938l-.595 .595q-1.124-1.121-2.604-1.754-1.48-.636-3.172-.636-1.692 0-3.172 .636-1.48 .633-2.604 1.754z"
+              fill="#111827"
+            />
+          </svg>
+          <svg
+            data-pencil-name="SignalIcon"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="signal_cellular_alt"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 14px; overflow: visible; width: 14px"
+          >
+            <path
+              d="M3.5 11.084v-2.334h.943v2.334zM6.887 11.084v-5.25h.944v5.25zM10.141 11.084v-8.168h.943v8.168z"
+              fill="#111827"
+            />
+          </svg>
+          <svg
+            data-pencil-name="BatteryIcon"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="battery_full"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 14px; overflow: visible; width: 14px"
+          >
+            <path
+              d="M5.072 12.25q-.205 0-.338-.133-.133-.137-.133-.339v-8.692q0-.201 .133-.335 .137-.136 .335-.136h.943v-.865h1.976v.865h.943q.202 0 .335 .136 .133 .134 .133 .335v8.692q0 .202-.136 .339-.134 .133-.332 .133z"
+              fill="#111827"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="TopBar_DetailProblem"
+        style="align-items: center; background-color: #FFFFFF; border-color: #D9DDE3; border-style: solid; border-width: 0px 0px 1px 0px; box-sizing: content-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 55.5px; justify-content: space-between; margin: 0px 0px -0.5px 0px; padding: 0px 16px; position: relative; width: 360px; z-index: 1"
+      >
+        <div
+          data-pencil-name="NavLeft"
+          style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; width: fit-content"
+        >
+          <div
+            data-pencil-name="BackBtn"
+            style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 40px; justify-content: center; width: 40px"
+          >
+            <svg
+              data-pencil-name="BackIcon"
+              viewBox="0 0 24 24"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="arrow_back"
+              data-icon-set="Material Symbols Outlined"
+              xmlns="http://www.w3.org/2000/svg"
+              style="box-sizing: border-box; flex-shrink: 0; height: 24px; overflow: visible; width: 24px"
+            >
+              <path
+                d="M6.92 12.498l5.795 5.795-.715 .709-7.002-7.002 7.002-7.002 .715 .709-5.795 5.795h12.082v.996z"
+                fill="#111827"
+              />
+            </svg>
+          </div>
+          <div
+            data-pencil-name="TitleCol"
+            style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 2px; height: fit-content; justify-content: flex-start; width: fit-content"
+          >
+            <div
+              data-pencil-name="Title"
+              style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Problem #PRB-001
+            </div>
+            <div
+              data-pencil-name="Subtitle"
+              style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 11px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Line 02 / Machine 03
+            </div>
+          </div>
+        </div>
+        <div
+          data-pencil-name="AvatarBtn"
+          style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 40px; justify-content: center; width: 40px"
+        >
+          <svg
+            data-pencil-name="AvatarIcon"
+            viewBox="0 0 28 28"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="account_circle"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 28px; overflow: visible; width: 28px"
+          >
+            <path
+              d="M7.226 20.398q1.49-1.073 3.158-1.695 1.668-.622 3.616-.622 1.948 0 3.616 .622 1.668 .622 3.158 1.695 1.156-1.196 1.853-2.823 .704-1.627 .704-3.575 0-3.876-2.727-6.604-2.728-2.727-6.604-2.727-3.876 0-6.604 2.727-2.727 2.728-2.727 6.604 0 1.948 .697 3.575 .704 1.627 1.86 2.823zM14 14.581q-1.477 0-2.488-1.012-1.012-1.011-1.012-2.488 0-1.47 1.012-2.481 1.011-1.019 2.488-1.019 1.477 0 2.488 1.019 1.012 1.011 1.012 2.481 0 1.477-1.012 2.488-1.011 1.012-2.488 1.012zM14 24.5q-2.194 0-4.115-.813-1.914-.821-3.336-2.236-1.415-1.422-2.236-3.336-.813-1.921-.813-4.115 0-2.194 .813-4.108 .821-1.921 2.236-3.336 1.422-1.422 3.336-2.236 1.921-.82 4.115-.82 2.194 0 4.108 .82 1.921 .814 3.336 2.236 1.422 1.415 2.236 3.336 .82 1.914 .82 4.108 0 2.194-.82 4.115-.814 1.914-2.236 3.336-1.415 1.415-3.336 2.236-1.914 .813-4.108 .813zM14 23.331q1.613 0 3.172-.56 1.565-.568 2.7-1.545-1.135-.916-2.632-1.443-1.49-.533-3.24-.533-1.75 0-3.254 .52-1.504 .519-2.618 1.456 1.135 .977 2.693 1.545 1.566 .56 3.179 .56zM14 13.419q.984 0 1.654-.677 .677-.677 .677-1.661 0-.977-.677-1.654-.67-.677-1.654-.677-.984 0-1.661 .677-.67 .677-.67 1.654 0 .984 .67 1.661 .677 .677 1.661 .677z"
+              fill="#1f4e9c"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="DimmedBackground"
+        style="align-items: flex-start; background-color: #F6F7F9; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 12px; height: 720px; justify-content: flex-start; opacity: 0.35; padding: 16px; position: relative; width: 360px; z-index: 2"
+      >
+        <div
+          data-pencil-name="T"
+          style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 14px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          Detail Problem #PRB-001 (Latar Belakang)
+        </div>
+      </div>
+      <div
+        data-pencil-name="Dialog_MulaiTangani"
+        style="align-items: flex-start; background-color: #FFFFFF; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; height: fit-content; justify-content: flex-start; left: 24px; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 24px; position: absolute; top: 260px; width: 312px; z-index: 3"
+      >
+        <div
+          data-pencil-name="Header"
+          style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 10px; height: fit-content; justify-content: flex-start; width: 264px"
+        >
+          <div
+            data-pencil-name="IconBox"
+            style="align-items: center; background-color: #DCE6F7; border-radius: 20px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 40px; justify-content: center; width: 40px"
+          >
+            <svg
+              data-pencil-name="I"
+              viewBox="0 0 22 22"
+              preserveAspectRatio="xMidYMid meet"
+              data-icon-name="build"
+              data-icon-set="Material Symbols Outlined"
+              xmlns="http://www.w3.org/2000/svg"
+              style="box-sizing: border-box; flex-shrink: 0; height: 22px; overflow: visible; width: 22px"
+            >
+              <path
+                d="M16.323 18.799l-6.005-6.016q-.516 .237-1.048 .376-.531 .134-1.127 .134-2.101 0-3.572-1.471-1.467-1.472-1.467-3.572 0-.596 .129-1.144 .135-.553 .387-1.058l3.239 3.201 2.288-2.283-3.169-3.206q.505-.253 1.037-.403 .537-.15 1.128-.15 2.1 0 3.571 1.471 1.472 1.472 1.472 3.572 0 .634-.129 1.166-.123 .531-.381 1.004l6.015 6.005q.204 .209 .204 .51 0 .301-.198 .5l-1.402 1.401q-.204 .205-.489 .188-.279-.021-.483-.225zM16.828 17.999l1.058-1.064-6.344-6.338q.36-.494 .543-1.101 .183-.612 .183-1.246 0-1.676-1.295-3.002-1.294-1.327-3.325-1.075l2.278 2.278q.22 .22 .22 .515 0 .296-.22 .521l-2.546 2.541q-.22 .225-.521 .225-.296 0-.516-.225l-2.277-2.278q-.199 2.224 1.144 3.427 1.348 1.198 2.933 1.198 .606 0 1.213-.172 .613-.177 1.128-.548z"
+                fill="#1f4e9c"
+              />
+            </svg>
+          </div>
+          <div
+            data-pencil-name="T"
+            style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            Mulai Tangani Problem?
+          </div>
+        </div>
+        <div
+          data-pencil-name="Body"
+          style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 13px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; width: 264px"
+        >
+          Status tiket #PRB-001 akan diubah menjadi IN PROGRESS dan tercatat ditangani oleh akun
+          Anda saat ini.
+        </div>
+        <div
+          data-pencil-name="Actions"
+          style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 8px; height: fit-content; justify-content: flex-end; width: 264px"
+        >
+          <div
+            data-pencil-name="BtnBatal"
+            style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 40px; justify-content: center; padding: 0px 16px; width: fit-content"
+          >
+            <div
+              data-pencil-name="T"
+              style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Batal
+            </div>
+          </div>
+          <div
+            data-pencil-name="BtnKonfirm"
+            style="align-items: center; background-color: #1F4E9C; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 40px; justify-content: center; padding: 0px 16px; width: fit-content"
+          >
+            <div
+              data-pencil-name="T"
+              style="box-sizing: border-box; color: #FFFFFF; font-family: Roboto, system-ui, sans-serif; font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Mulai Tangani
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

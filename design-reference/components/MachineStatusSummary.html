@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #FFFFFF">
+    <div
+      data-pencil-name="MachineStatusSummary"
+      style="align-items: flex-start; background-color: #FFFFFF; border-radius: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 16px; width: fit-content"
+    >
+      <div
+        data-pencil-name="MSS_normal"
+        style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 8px; height: fit-content; justify-content: space-between; width: 328px"
+      >
+        <div
+          data-pencil-name="MiniCard_RUNNING"
+          style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 8px 4px; width: 76px"
+        >
+          <svg
+            data-pencil-name="CardIcon"
+            viewBox="0 0 18 18"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="play_circle"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+          >
+            <path
+              d="M7.501 11.681l4.18-2.681-4.18-2.681zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.514 0 4.254-1.741 1.745-1.744 1.745-4.258 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-2.514 0-4.258 1.745-1.741 1.74-1.741 4.254 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741z"
+              fill="#1b7f3b"
+            />
+          </svg>
+          <div
+            data-pencil-name="CountValue"
+            style="box-sizing: border-box; color: #1B7F3B; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            10
+          </div>
+          <div
+            data-pencil-name="CountLabel"
+            style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 10px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            RUNNING
+          </div>
+        </div>
+        <div
+          data-pencil-name="MiniCard_STOP"
+          style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 8px 4px; width: 76px"
+        >
+          <svg
+            data-pencil-name="CardIcon"
+            viewBox="0 0 18 18"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="stop_circle"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+          >
+            <path
+              d="M6.376 11.624h5.248v-5.248h-5.248zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.514 0 4.254-1.741 1.745-1.744 1.745-4.258 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-2.514 0-4.258 1.745-1.741 1.74-1.741 4.254 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741z"
+              fill="#b3261e"
+            />
+          </svg>
+          <div
+            data-pencil-name="CountValue"
+            style="box-sizing: border-box; color: #B3261E; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            0
+          </div>
+          <div
+            data-pencil-name="CountLabel"
+            style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 10px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            STOP
+          </div>
+        </div>
+        <div
+          data-pencil-name="MiniCard_PROBLEM"
+          style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 8px 4px; width: 76px"
+        >
+          <svg
+            data-pencil-name="CardIcon"
+            viewBox="0 0 18 18"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="warning"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+          >
+            <path
+              d="M2.048 14.999l6.952-11.998 6.952 11.998zM3.335 14.251h11.33l-5.665-9.751zM9 13.21q.198 0 .33-.132 .131-.132 .131-.329 0-.194-.131-.326-.132-.136-.33-.136-.198 0-.33 .136-.131 .132-.131 .326 0 .197 .131 .329 .132 .132 .33 .132zM8.626 11.54h.748v-3.753h-.748z"
+              fill="#b45309"
+            />
+          </svg>
+          <div
+            data-pencil-name="CountValue"
+            style="box-sizing: border-box; color: #B45309; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            0
+          </div>
+          <div
+            data-pencil-name="CountLabel"
+            style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 10px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            PROBLEM
+          </div>
+        </div>
+        <div
+          data-pencil-name="MiniCard_MAINT"
+          style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 8px 4px; width: 76px"
+        >
+          <svg
+            data-pencil-name="CardIcon"
+            viewBox="0 0 18 18"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="build"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+          >
+            <path
+              d="M13.355 15.381l-4.913-4.922q-.422 .193-.857 .308-.435 .109-.923 .109-1.718 0-2.922-1.204-1.2-1.204-1.2-2.922 0-.488 .105-.936 .11-.453 .317-.866l2.65 2.619 1.872-1.867-2.593-2.624q.413-.206 .848-.329 .44-.123 .923-.123 1.718 0 2.922 1.204 1.205 1.204 1.205 2.922 0 .519-.106 .954-.101 .435-.312 .821l4.922 4.913q.167 .172 .167 .418 0 .246-.163 .409l-1.147 1.147q-.167 .167-.4 .153-.228-.017-.395-.184zM13.768 14.726l.866-.87-5.19-5.186q.294-.404 .444-.9 .149-.501 .149-1.02 0-1.371-1.059-2.457-1.059-1.085-2.72-.878l1.863 1.863q.18 .18 .18 .422 0 .241-.18 .426l-2.083 2.079q-.18 .184-.426 .184-.242 0-.422-.184l-1.863-1.864q-.163 1.82 .936 2.804 1.103 .98 2.399 .98 .497 0 .993-.141 .501-.145 .923-.448z"
+              fill="#4b5563"
+            />
+          </svg>
+          <div
+            data-pencil-name="CountValue"
+            style="box-sizing: border-box; color: #4B5563; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            0
+          </div>
+          <div
+            data-pencil-name="CountLabel"
+            style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 10px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            MAINT
+          </div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="MSS_with_issues"
+        style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 8px; height: fit-content; justify-content: space-between; width: 328px"
+      >
+        <div
+          data-pencil-name="MiniCard_RUNNING"
+          style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 8px 4px; width: 76px"
+        >
+          <svg
+            data-pencil-name="CardIcon"
+            viewBox="0 0 18 18"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="play_circle"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+          >
+            <path
+              d="M7.501 11.681l4.18-2.681-4.18-2.681zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.514 0 4.254-1.741 1.745-1.744 1.745-4.258 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-2.514 0-4.258 1.745-1.741 1.74-1.741 4.254 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741z"
+              fill="#1b7f3b"
+            />
+          </svg>
+          <div
+            data-pencil-name="CountValue"
+            style="box-sizing: border-box; color: #1B7F3B; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            8
+          </div>
+          <div
+            data-pencil-name="CountLabel"
+            style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 10px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            RUNNING
+          </div>
+        </div>
+        <div
+          data-pencil-name="MiniCard_STOP"
+          style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 8px 4px; width: 76px"
+        >
+          <svg
+            data-pencil-name="CardIcon"
+            viewBox="0 0 18 18"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="stop_circle"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+          >
+            <path
+              d="M6.376 11.624h5.248v-5.248h-5.248zM9.004 15.75q-1.401 0-2.636-.532-1.231-.531-2.145-1.441-.91-.91-1.441-2.14-.532-1.235-.532-2.633 0-1.401 .532-2.632 .531-1.235 1.441-2.144 .91-.915 2.14-1.446 1.235-.532 2.633-.532 1.401 0 2.632 .532 1.235 .531 2.144 1.441 .915 .91 1.446 2.145 .532 1.23 .532 2.628 0 1.401-.532 2.636-.531 1.231-1.441 2.145-.91 .91-2.145 1.441-1.23 .532-2.628 .532zM9 14.999q2.514 0 4.254-1.741 1.745-1.744 1.745-4.258 0-2.514-1.745-4.254-1.74-1.745-4.254-1.745-2.514 0-4.258 1.745-1.741 1.74-1.741 4.254 0 2.514 1.741 4.258 1.744 1.741 4.258 1.741z"
+              fill="#b3261e"
+            />
+          </svg>
+          <div
+            data-pencil-name="CountValue"
+            style="box-sizing: border-box; color: #B3261E; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            1
+          </div>
+          <div
+            data-pencil-name="CountLabel"
+            style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 10px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            STOP
+          </div>
+        </div>
+        <div
+          data-pencil-name="MiniCard_PROBLEM"
+          style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 8px 4px; width: 76px"
+        >
+          <svg
+            data-pencil-name="CardIcon"
+            viewBox="0 0 18 18"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="warning"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+          >
+            <path
+              d="M2.048 14.999l6.952-11.998 6.952 11.998zM3.335 14.251h11.33l-5.665-9.751zM9 13.21q.198 0 .33-.132 .131-.132 .131-.329 0-.194-.131-.326-.132-.136-.33-.136-.198 0-.33 .136-.131 .132-.131 .326 0 .197 .131 .329 .132 .132 .33 .132zM8.626 11.54h.748v-3.753h-.748z"
+              fill="#b45309"
+            />
+          </svg>
+          <div
+            data-pencil-name="CountValue"
+            style="box-sizing: border-box; color: #B45309; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            1
+          </div>
+          <div
+            data-pencil-name="CountLabel"
+            style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 10px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            PROBLEM
+          </div>
+        </div>
+        <div
+          data-pencil-name="MiniCard_MAINT"
+          style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 4px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 8px 4px; width: 76px"
+        >
+          <svg
+            data-pencil-name="CardIcon"
+            viewBox="0 0 18 18"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="build"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+          >
+            <path
+              d="M13.355 15.381l-4.913-4.922q-.422 .193-.857 .308-.435 .109-.923 .109-1.718 0-2.922-1.204-1.2-1.204-1.2-2.922 0-.488 .105-.936 .11-.453 .317-.866l2.65 2.619 1.872-1.867-2.593-2.624q.413-.206 .848-.329 .44-.123 .923-.123 1.718 0 2.922 1.204 1.205 1.204 1.205 2.922 0 .519-.106 .954-.101 .435-.312 .821l4.922 4.913q.167 .172 .167 .418 0 .246-.163 .409l-1.147 1.147q-.167 .167-.4 .153-.228-.017-.395-.184zM13.768 14.726l.866-.87-5.19-5.186q.294-.404 .444-.9 .149-.501 .149-1.02 0-1.371-1.059-2.457-1.059-1.085-2.72-.878l1.863 1.863q.18 .18 .18 .422 0 .241-.18 .426l-2.083 2.079q-.18 .184-.426 .184-.242 0-.422-.184l-1.863-1.864q-.163 1.82 .936 2.804 1.103 .98 2.399 .98 .497 0 .993-.141 .501-.145 .923-.448z"
+              fill="#4b5563"
+            />
+          </svg>
+          <div
+            data-pencil-name="CountValue"
+            style="box-sizing: border-box; color: #4B5563; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            0
+          </div>
+          <div
+            data-pencil-name="CountLabel"
+            style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 10px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            MAINT
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

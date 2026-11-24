@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #F6F7F9">
+    <div
+      data-pencil-name="States_ConfirmDialogs"
+      style="align-items: flex-start; background-color: #F6F7F9; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; height: fit-content; justify-content: flex-start; overflow: hidden; padding: 24px 20px; width: 360px"
+    >
+      <div
+        data-pencil-name="Title"
+        style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 18px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+      >
+        Komponen ConfirmDialog Standar
+      </div>
+      <div
+        data-pencil-name="Dialog_Ubah Statu"
+        style="align-items: flex-start; background-color: #FFFFFF; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 12px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 16px; width: 320px"
+      >
+        <div
+          data-pencil-name="H"
+          style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 8px; height: fit-content; justify-content: flex-start; width: 288px"
+        >
+          <svg
+            data-pencil-name="I"
+            viewBox="0 0 20 20"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="build"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 20px; overflow: visible; width: 20px"
+          >
+            <path
+              d="M14.839 17.09l-5.459-5.469q-.469 .215-.952 .342-.484 .122-1.026 .122-1.909 0-3.247-1.338-1.333-1.338-1.333-3.247 0-.542 .117-1.04 .123-.503 .352-.962l2.944 2.91 2.08-2.075-2.88-2.915q.459-.23 .942-.366 .488-.137 1.025-.137 1.91 0 3.247 1.338 1.338 1.338 1.338 3.247 0 .576-.117 1.06-.112 .483-.347 .913l5.469 5.459q.186 .19 .186 .464 0 .273-.181 .454l-1.274 1.274q-.186 .186-.445 .171-.254-.02-.439-.205zM15.298 16.362l.962-.966-5.767-5.762q.327-.449 .493-1.001 .166-.557 .166-1.133 0-1.523-1.176-2.729-1.177-1.207-3.023-.977l2.07 2.07q.201 .2 .201 .469 0 .269-.201 .474l-2.314 2.309q-.2 .205-.474 .205-.268 0-.468-.205l-2.071-2.07q-.18 2.021 1.04 3.115 1.226 1.089 2.666 1.089 .552 0 1.104-.156 .556-.161 1.025-.498z"
+              fill="#1f4e9c"
+            />
+          </svg>
+          <div
+            data-pencil-name="T"
+            style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 14px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            Ubah Status Penanganan?
+          </div>
+        </div>
+        <div
+          data-pencil-name="B"
+          style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; width: 288px"
+        >
+          Status tiket akan diubah menjadi IN PROGRESS dan Anda akan tercatat sebagai teknisi
+          penanggung jawab.
+        </div>
+        <div
+          data-pencil-name="Act"
+          style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 8px; height: fit-content; justify-content: flex-end; width: 288px"
+        >
+          <div
+            data-pencil-name="BCancel"
+            style="align-items: center; background-color: #FFFFFF; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 36px; justify-content: center; padding: 0px 12px; width: fit-content"
+          >
+            <div
+              data-pencil-name="T"
+              style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Batal
+            </div>
+          </div>
+          <div
+            data-pencil-name="BOk"
+            style="align-items: center; background-color: #1F4E9C; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 36px; justify-content: center; padding: 0px 14px; width: fit-content"
+          >
+            <div
+              data-pencil-name="T"
+              style="box-sizing: border-box; color: #FFFFFF; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Ubah Status
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Dialog_Hapus Lapo"
+        style="align-items: flex-start; background-color: #FFFFFF; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 12px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 16px; width: 320px"
+      >
+        <div
+          data-pencil-name="H"
+          style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 8px; height: fit-content; justify-content: flex-start; width: 288px"
+        >
+          <svg
+            data-pencil-name="I"
+            viewBox="0 0 20 20"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="delete"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 20px; overflow: visible; width: 20px"
+          >
+            <path
+              d="M6.348 16.665q-.562 0-.957-.391-.391-.395-.391-.952v-10.322h-.835v-.835h3.335v-.64h5v.64h3.335v.835h-.835v10.322q0 .572-.386 .957-.385 .386-.962 .386zM14.165 5h-8.33v10.322q0 .225 .142 .371 .146 .142 .371 .142h7.304q.196 0 .352-.161 .161-.161 .161-.352zM8.174 14.165h.835v-7.5h-.835zM10.991 14.165h.835v-7.5h-.835zM5.835 5v10.322q0 .225 0 .371 0 .142 0 .142 0 0 0-.142 0-.146 0-.371z"
+              fill="#b3261e"
+            />
+          </svg>
+          <div
+            data-pencil-name="T"
+            style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 14px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            Hapus Laporan Problem?
+          </div>
+        </div>
+        <div
+          data-pencil-name="B"
+          style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; width: 288px"
+        >
+          Tindakan ini permanen dan tiket problem akan dihapus dari sistem. Hanya supervisor yang
+          dapat menghapus.
+        </div>
+        <div
+          data-pencil-name="Act"
+          style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 8px; height: fit-content; justify-content: flex-end; width: 288px"
+        >
+          <div
+            data-pencil-name="BCancel"
+            style="align-items: center; background-color: #FFFFFF; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 36px; justify-content: center; padding: 0px 12px; width: fit-content"
+          >
+            <div
+              data-pencil-name="T"
+              style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Batal
+            </div>
+          </div>
+          <div
+            data-pencil-name="BOk"
+            style="align-items: center; background-color: #B3261E; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 36px; justify-content: center; padding: 0px 14px; width: fit-content"
+          >
+            <div
+              data-pencil-name="T"
+              style="box-sizing: border-box; color: #FFFFFF; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Hapus
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        data-pencil-name="Dialog_Ubah Mesin"
+        style="align-items: flex-start; background-color: #FFFFFF; border-radius: 16px; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 12px; height: fit-content; justify-content: flex-start; outline-offset: -0.5px; outline: 1px solid #D9DDE3; padding: 16px; width: 320px"
+      >
+        <div
+          data-pencil-name="H"
+          style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 8px; height: fit-content; justify-content: flex-start; width: 288px"
+        >
+          <svg
+            data-pencil-name="I"
+            viewBox="0 0 20 20"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="build"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 20px; overflow: visible; width: 20px"
+          >
+            <path
+              d="M14.839 17.09l-5.459-5.469q-.469 .215-.952 .342-.484 .122-1.026 .122-1.909 0-3.247-1.338-1.333-1.338-1.333-3.247 0-.542 .117-1.04 .123-.503 .352-.962l2.944 2.91 2.08-2.075-2.88-2.915q.459-.23 .942-.366 .488-.137 1.025-.137 1.91 0 3.247 1.338 1.338 1.338 1.338 3.247 0 .576-.117 1.06-.112 .483-.347 .913l5.469 5.459q.186 .19 .186 .464 0 .273-.181 .454l-1.274 1.274q-.186 .186-.445 .171-.254-.02-.439-.205zM15.298 16.362l.962-.966-5.767-5.762q.327-.449 .493-1.001 .166-.557 .166-1.133 0-1.523-1.176-2.729-1.177-1.207-3.023-.977l2.07 2.07q.201 .2 .201 .469 0 .269-.201 .474l-2.314 2.309q-.2 .205-.474 .205-.268 0-.468-.205l-2.071-2.07q-.18 2.021 1.04 3.115 1.226 1.089 2.666 1.089 .552 0 1.104-.156 .556-.161 1.025-.498z"
+              fill="#b45309"
+            />
+          </svg>
+          <div
+            data-pencil-name="T"
+            style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 14px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            Ubah Mesin ke Maintenance?
+          </div>
+        </div>
+        <div
+          data-pencil-name="B"
+          style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; width: 288px"
+        >
+          Mesin akan ditandai dalam masa pemeliharaan rutin. Jalur produksi pada mesin ini akan
+          dinonaktifkan.
+        </div>
+        <div
+          data-pencil-name="Act"
+          style="align-items: flex-start; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 8px; height: fit-content; justify-content: flex-end; width: 288px"
+        >
+          <div
+            data-pencil-name="BCancel"
+            style="align-items: center; background-color: #FFFFFF; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 36px; justify-content: center; padding: 0px 12px; width: fit-content"
+          >
+            <div
+              data-pencil-name="T"
+              style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Batal
+            </div>
+          </div>
+          <div
+            data-pencil-name="BOk"
+            style="align-items: center; background-color: #B45309; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 36px; justify-content: center; padding: 0px 14px; width: fit-content"
+          >
+            <div
+              data-pencil-name="T"
+              style="box-sizing: border-box; color: #FFFFFF; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+            >
+              Konfirmasi
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto%3Awght%40100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *, ::before, ::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body style="background-color: #F6F7F9">
+    <div
+      data-pencil-name="States_Error_Server"
+      style="align-items: flex-start; background-color: #F6F7F9; box-sizing: border-box; display: flex; flex-direction: column; gap: 0px; height: fit-content; justify-content: flex-start; overflow: hidden; width: 360px"
+    >
+      <div
+        data-pencil-name="StatusBar"
+        style="align-items: center; background-color: #FFFFFF; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 24px; justify-content: space-between; padding: 0px 16px; width: 360px"
+      >
+        <div
+          data-pencil-name="Clock"
+          style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 12px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          08:30
+        </div>
+        <div
+          data-pencil-name="StatusIcons"
+          style="align-items: center; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: fit-content; justify-content: flex-start; width: fit-content"
+        >
+          <svg
+            data-pencil-name="WifiIcon"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="wifi"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 14px; overflow: visible; width: 14px"
+          >
+            <path
+              d="M7 11.915q-.376 0-.639-.26-.26-.263-.26-.639 0-.376 .26-.636 .263-.263 .639-.263 .376 0 .636 .263 .263 .26 .263 .636 0 .376-.263 .639-.26 .26-.636 .26zM3.705 8.955l-.598-.605q.759-.759 1.75-1.189 .995-.431 2.146-.431 1.149 0 2.14 .434 .991 .431 1.75 1.193l-.598 .598q-.639-.642-1.487-1.005-.844-.366-1.808-.366-.964 0-1.812 .366-.844 .363-1.483 1.005zM1.224 6.474l-.595-.595q1.217-1.227 2.84-1.938 1.627-.711 3.531-.711 1.904 0 3.527 .711 1.627 .711 2.844 1.938l-.595 .595q-1.124-1.121-2.604-1.754-1.48-.636-3.172-.636-1.692 0-3.172 .636-1.48 .633-2.604 1.754z"
+              fill="#111827"
+            />
+          </svg>
+          <svg
+            data-pencil-name="SignalIcon"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="signal_cellular_alt"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 14px; overflow: visible; width: 14px"
+          >
+            <path
+              d="M3.5 11.084v-2.334h.943v2.334zM6.887 11.084v-5.25h.944v5.25zM10.141 11.084v-8.168h.943v8.168z"
+              fill="#111827"
+            />
+          </svg>
+          <svg
+            data-pencil-name="BatteryIcon"
+            viewBox="0 0 14 14"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="battery_full"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 14px; overflow: visible; width: 14px"
+          >
+            <path
+              d="M5.072 12.25q-.205 0-.338-.133-.133-.137-.133-.339v-8.692q0-.201 .133-.335 .137-.136 .335-.136h.943v-.865h1.976v.865h.943q.202 0 .335 .136 .133 .134 .133 .335v8.692q0 .202-.136 .339-.134 .133-.332 .133z"
+              fill="#111827"
+            />
+          </svg>
+        </div>
+      </div>
+      <div
+        data-pencil-name="TopBar"
+        style="align-items: center; background-color: #FFFFFF; border-color: #D9DDE3; border-style: solid; border-width: 0px 0px 1px 0px; box-sizing: content-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 55.5px; justify-content: space-between; margin: 0px 0px -0.5px 0px; padding: 0px 16px; width: 360px"
+      >
+        <div
+          data-pencil-name="Title"
+          style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 18px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+        >
+          Dashboard
+        </div>
+      </div>
+      <div
+        data-pencil-name="ErrorBody"
+        style="align-items: center; background-color: #F6F7F9; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; gap: 14px; height: 600px; justify-content: center; padding: 24px; width: 360px"
+      >
+        <div
+          data-pencil-name="CircleIcon"
+          style="align-items: center; background-color: #FDF0DC; border-radius: 36px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 0px; height: 72px; justify-content: center; width: 72px"
+        >
+          <svg
+            data-pencil-name="I"
+            viewBox="0 0 36 36"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="cloud_off"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 36px; overflow: visible; width: 36px"
+          >
+            <path
+              d="M30.683 32.801l-4.263-4.298h-16.673q-2.839 0-4.799-1.951-1.951-1.96-1.951-4.799 0-2.742 1.837-4.649 1.846-1.908 4.307-2.048 .026-.563 .307-1.389 .29-.835 .668-1.433l-5.827-5.818 1.064-1.063 26.393 26.393zM9.747 27h15.108l-13.631-13.632q-.334 .615-.528 1.45-.193 .835-.193 1.679h-.756q-2.171 0-3.709 1.538-1.538 1.538-1.538 3.718 0 2.171 1.538 3.709 1.538 1.538 3.709 1.538zM31.359 27.088l-1.081-1.064q.58-.553 .897-1.239 .325-.685 .325-1.538 0-1.573-1.09-2.654-1.081-1.09-2.663-1.09h-2.25v-3.006q0-3.111-2.197-5.3-2.189-2.197-5.3-2.197-1.011 0-1.951 .246-.941 .237-1.802 .765l-1.072-1.108q1.309-.782 2.417-1.09 1.107-.316 2.408-.316 3.762 0 6.381 2.619 2.619 2.619 2.619 6.381v1.503h.923q2.153 .07 3.612 1.582 1.468 1.512 1.468 3.665 0 1.037-.378 2.004-.378 .967-1.266 1.837z"
+              fill="#b45309"
+            />
+          </svg>
+        </div>
+        <div
+          data-pencil-name="T"
+          style="box-sizing: border-box; color: #111827; font-family: Roboto, system-ui, sans-serif; font-size: 16px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: center; white-space: nowrap"
+        >
+          Terjadi kesalahan pada server
+        </div>
+        <div
+          data-pencil-name="D"
+          style="box-sizing: border-box; color: #5B6472; font-family: Roboto, system-ui, sans-serif; font-size: 13px; font-style: normal; font-weight: 400; letter-spacing: 0px; line-height: normal; text-align: center; width: 280px"
+        >
+          Terjadi kesalahan pada server. Coba lagi nanti atau hubungi administrator sistem
+          manufaktur.
+        </div>
+        <div
+          data-pencil-name="BtnRetry"
+          style="align-items: center; background-color: #FFFFFF; border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: row; flex-shrink: 0; gap: 6px; height: 48px; justify-content: center; outline-offset: -0.5px; outline: 1px solid #1F4E9C; padding: 0px 24px; width: fit-content"
+        >
+          <svg
+            data-pencil-name="I"
+            viewBox="0 0 18 18"
+            preserveAspectRatio="xMidYMid meet"
+            data-icon-name="refresh"
+            data-icon-set="Material Symbols Outlined"
+            xmlns="http://www.w3.org/2000/svg"
+            style="box-sizing: border-box; flex-shrink: 0; height: 18px; overflow: visible; width: 18px"
+          >
+            <path
+              d="M9.057 14.251q-2.197 0-3.726-1.524-1.525-1.525-1.525-3.723 0-2.201 1.525-3.726 1.529-1.529 3.726-1.529 1.336 0 2.501 .637 1.169 .633 1.885 1.771v-2.408h.751v3.924h-3.924v-.752h2.773q-.585-1.12-1.648-1.771-1.059-.65-2.338-.65-1.876 0-3.19 1.314-1.31 1.31-1.31 3.186 0 1.876 1.31 3.19 1.314 1.31 3.19 1.31 1.446 0 2.606-.822 1.165-.826 1.63-2.179h.8q-.496 1.687-1.885 2.72-1.389 1.032-3.151 1.032z"
+              fill="#1f4e9c"
+            />
+          </svg>
+          <div
+            data-pencil-name="T"
+            style="box-sizing: border-box; color: #1F4E9C; font-family: Roboto, system-ui, sans-serif; font-size: 14px; font-style: normal; font-weight: 700; letter-spacing: 0px; line-height: normal; text-align: left; white-space: nowrap"
+          >
+            Coba Lagi Nanti
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

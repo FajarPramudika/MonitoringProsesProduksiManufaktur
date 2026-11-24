@@ -1,8 +1,128 @@
 <resources>
-    <string name="app_name">MES Monitoring</string>
-    <string name="menu_dashboard">Dashboard</string>
-    <string name="menu_monitoring">Monitoring</string>
-    <string name="menu_input_production">Input Produksi</string>
-    <string name="menu_input_problem">Lapor Problem</string>
-    <string name="menu_history">Riwayat</string>
+    <string name="app_name">Manufacturing Production Monitoring</string>
+    <string name="app_subtitle_choose_role">Pilih peran Anda untuk melanjutkan</string>
+    <string name="field_user_name_optional">Nama Pengguna (Opsional)</string>
+
+    <!-- Navigation Labels -->
+    <string name="nav_beranda">Beranda</string>
+    <string name="nav_monitoring">Monitoring</string>
+    <string name="nav_input">Input</string>
+    <string name="nav_problem">Problem</string>
+    <string name="nav_riwayat">Riwayat</string>
+
+    <!-- Dashboard / Beranda -->
+    <string name="dashboard_title">Dashboard</string>
+    <string name="kpi_produksi_hari_ini">Produksi Hari Ini</string>
+    <string name="kpi_target">Target Total</string>
+    <string name="kpi_achievement">Achievement</string>
+    <string name="kpi_problem_aktif">Problem Aktif</string>
+    <string name="summary_total_line">Total Line</string>
+    <string name="summary_total_mesin">Total Mesin</string>
+    <string name="summary_line_normal">Line Normal</string>
+    <string name="summary_line_bermasalah">Line Bermasalah</string>
+    <string name="section_per_line">Per Line</string>
+    <string name="section_problem_aktif">Problem Aktif</string>
+    <string name="btn_lihat_semua">Lihat Semua</string>
+    <string name="quick_action_input">Input Produksi</string>
+    <string name="quick_action_lapor">Lapor Problem</string>
+    <string name="section_kiriman_saya">Kiriman Saya</string>
+
+    <!-- Monitoring Line -->
+    <string name="title_monitoring_line">Monitoring Line</string>
+    <string name="label_target">Target</string>
+    <string name="label_aktual">Aktual</string>
+    <string name="label_gap">Gap</string>
+    <string name="label_mesin_count">10 Mesin</string>
+    <string name="label_mesin_bermasalah">%d bermasalah</string>
+
+    <!-- Detail Line / Machine -->
+    <string name="summary_running">RUNNING</string>
+    <string name="summary_stop">STOP</string>
+    <string name="summary_problem">PROBLEM</string>
+    <string name="summary_maintenance">MAINTENANCE</string>
+    <string name="action_ubah_maintenance">Ubah ke Maintenance</string>
+    <string name="action_lapor_problem">Lapor Problem</string>
+    <string name="card_problem_aktif">Problem Aktif</string>
+
+    <!-- Input Produksi -->
+    <string name="title_input_produksi">Input Produksi</string>
+    <string name="tab_form">Form</string>
+    <string name="tab_rekap">Rekap</string>
+    <string name="tab_kiriman_saya">Kiriman Saya</string>
+    <string name="field_line">Line Produksi</string>
+    <string name="field_mesin">Nomor Mesin</string>
+    <string name="field_tanggal">Tanggal Produksi</string>
+    <string name="field_jam">Jam Produksi</string>
+    <string name="field_shift">Shift</string>
+    <string name="field_shift_1">Shift 1</string>
+    <string name="field_shift_2">Shift 2</string>
+    <string name="field_shift_3">Shift 3</string>
+    <string name="field_produksi_ok">Produksi OK (Unit)</string>
+    <string name="field_reject">Reject (Unit)</string>
+    <string name="field_operator_name">Nama Operator</string>
+    <string name="field_notes">Catatan (Opsional)</string>
+    <string name="calc_total_output">Total Output</string>
+    <string name="calc_reject_rate">Reject Rate</string>
+    <string name="calc_achievement">Achievement</string>
+    <string name="btn_simpan">Simpan Data Produksi</string>
+    <string name="msg_saving">Menyimpan...</string>
+    <string name="msg_success_production">Data produksi berhasil disimpan</string>
+
+    <!-- Lapor Problem -->
+    <string name="title_lapor_problem">Lapor Problem Mesin</string>
+    <string name="field_kategori">Kategori Problem</string>
+    <string name="field_deskripsi">Deskripsi Masalah</string>
+    <string name="field_dampak">Dampak Terhadap Produksi</string>
+    <string name="field_pelapor">Nama Pelapor</string>
+    <string name="field_foto">Foto Bukti (Opsional)</string>
+    <string name="btn_tambah_foto">Ambil Foto / Unggah</string>
+    <string name="btn_hapus_foto">Hapus Foto</string>
+    <string name="btn_kirim_problem">Kirim Laporan Problem</string>
+    <string name="msg_sending_problem">Mengirim Laporan...</string>
+    <string name="msg_success_problem">Laporan problem berhasil dikirim</string>
+    <string name="msg_photo_failed_title">Gagal Mengunggah Foto</string>
+    <string name="msg_photo_failed_desc">Foto tidak dapat diunggah. Ingin tetap mengirim laporan tanpa foto?</string>
+    <string name="btn_kirim_tanpa_foto">Kirim Tanpa Foto</string>
+
+    <!-- Daftar Problem & Detail -->
+    <string name="title_daftar_problem">Daftar Problem</string>
+    <string name="title_detail_problem">Detail Problem</string>
+    <string name="btn_mulai_tangani">Mulai Tangani</string>
+    <string name="btn_tandai_selesai">Tandai Selesai</string>
+    <string name="btn_hapus_problem">Hapus Laporan</string>
+    <string name="dialog_mulai_tangani_title">Mulai Penanganan Problem?</string>
+    <string name="dialog_mulai_tangani_desc">Status problem akan diubah menjadi IN PROGRESS.</string>
+    <string name="dialog_selesai_title">Tandai Problem Selesai?</string>
+    <string name="dialog_selesai_desc">Status problem akan diubah menjadi RESOLVED dan mesin kembali beroperasi.</string>
+    <string name="dialog_hapus_title">Hapus Laporan Problem?</string>
+    <string name="dialog_hapus_desc">Tindakan ini tidak dapat dibatalkan.</string>
+
+    <!-- Riwayat -->
+    <string name="title_riwayat">Riwayat</string>
+    <string name="tab_histori_produksi">Produksi</string>
+    <string name="tab_histori_problem">Problem</string>
+    <string name="filter_chip_all">Semua</string>
+    <string name="filter_sheet_title">Filter Riwayat</string>
+    <string name="btn_terapkan_filter">Terapkan Filter</string>
+    <string name="btn_reset_filter">Reset</string>
+
+    <!-- Peran & Dialog Ganti Peran -->
+    <string name="dialog_ganti_peran_title">Kembali ke Pilih Peran?</string>
+    <string name="dialog_ganti_peran_desc">Anda akan keluar dari sesi peran saat ini dan kembali ke menu awal.</string>
+    <string name="btn_batal">Batal</string>
+    <string name="btn_ya_ganti">Ya, Ganti Peran</string>
+    <string name="btn_konfirmasi">Konfirmasi</string>
+    <string name="btn_ganti_peran">Ganti Peran</string>
+
+    <!-- States -->
+    <string name="empty_problem_title">Belum Ada Problem</string>
+    <string name="empty_problem_desc">Semua mesin beroperasi normal tanpa kendala aktif.</string>
+    <string name="empty_riwayat_title">Tidak Ada Riwayat</string>
+    <string name="empty_riwayat_desc">Belum ada catatan riwayat yang sesuai dengan filter.</string>
+    <string name="error_network_title">Tidak Dapat Terhubung ke Server</string>
+    <string name="error_network_desc">Periksa koneksi jaringan Anda atau pastikan server backend berjalan.</string>
+    <string name="error_server_title">Terjadi Kesalahan Server</string>
+    <string name="error_server_desc">Terjadi kesalahan pada server (500). Silakan coba lagi nanti.</string>
+    <string name="btn_coba_lagi">Coba Lagi</string>
+    <string name="cached_data_label">Data terakhir diperbarui pukul %s</string>
 </resources>
