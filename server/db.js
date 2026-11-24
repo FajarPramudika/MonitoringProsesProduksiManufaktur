@@ -63,11 +63,21 @@ function initDb() {
   // Check if already seeded
   const checkLine = db.prepare('SELECT COUNT(*) as count FROM production_lines').get();
   if (checkLine.count === 0) {
-    seedData();
+    seedData(true);
   }
 }
 
-function seedData() {
+function seedData(force = false) {
+  if (force) {
+    db.exec(`
+      DELETE FROM machine_problems;
+      DELETE FROM production_records;
+      DELETE FROM machines;
+      DELETE FROM production_lines;
+      DELETE FROM sqlite_sequence WHERE name IN ('machine_problems', 'production_records', 'machines', 'production_lines');
+    `);
+  }
+
   console.log('Seeding initial manufacturing monitoring data...');
   const today = new Date().toISOString().slice(0, 10);
 
@@ -98,8 +108,8 @@ function seedData() {
       
       // Default status RUNNING; special conditions based on PRD §8.4 & §8.6
       let status = 'RUNNING';
-      if (lineId === 2 && m === 3) status = 'STOP';         // P001: L02-M03 Sensor stop
-      if (lineId === 2 && m === 5) status = 'PROBLEM';      // P002: L02-M05 Motor panas
+      if (lineId === 2 && m === 3) status = 'STOP';         // P001: L02-M03 Sensor Stop Produksi
+      if (lineId === 2 && m === 5) status = 'PROBLEM';      // P002: L02-M05 Reduced Speed
       if (lineId === 2 && m === 10) status = 'MAINTENANCE'; // PRD §8.4: 7 Running, 1 Stop, 1 Problem, 1 Maint
       if (lineId === 4 && m === 7) status = 'PROBLEM';      // P003: L04-M07 Tekanan rendah
       if (lineId === 5 && m === 2) status = 'PROBLEM';      // P004: L05-M02 Kualitas tidak sesuai
@@ -117,28 +127,27 @@ function seedData() {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  // Helper to get machine ID by line_id and machine number
   const getMachineId = (lineNum, machineNum) => (lineNum - 1) * 10 + machineNum;
 
   insertProblem.run(
-    'P001', 2, getMachineId(2, 3), 'Sensor', 'Sensor tidak mendeteksi produk',
-    'Stop Produksi', 'Budi', null, 'OPEN', `${today} 08:30:00`, null, null
+    'P001', 2, getMachineId(2, 3), 'Sensor', 'Sensor tidak mendeteksi produk pada conveyor utama',
+    'Stop Produksi', 'Operator Budi', null, 'OPEN', `${today} 08:30:00`, null, null
   );
   insertProblem.run(
     'P002', 2, getMachineId(2, 5), 'Mechanical', 'Motor conveyor panas',
-    'Stop Produksi', 'Agus', null, 'IN PROGRESS', `${today} 09:15:00`, null, 'Teknisi 1'
+    'Reduced Speed', 'Operator Budi', null, 'IN PROGRESS', `${today} 09:15:00`, null, 'Teknisi Rudi'
   );
   insertProblem.run(
     'P003', 4, getMachineId(4, 7), 'Mechanical', 'Tekanan pneumatik rendah',
-    'Reduced Speed', 'Joko', null, 'OPEN', `${today} 10:00:00`, null, null
+    'Reduced Speed', 'Operator Anton', null, 'OPEN', `${today} 10:00:00`, null, null
   );
   insertProblem.run(
     'P004', 5, getMachineId(5, 2), 'Quality', 'Hasil produk tidak sesuai',
-    'Minor', 'Siti', null, 'OPEN', `${today} 10:45:00`, null, null
+    'Minor', 'Operator Citra', null, 'OPEN', `${today} 10:45:00`, null, null
   );
   insertProblem.run(
     'P005', 9, getMachineId(9, 4), 'Mechanical', 'Mesin mengalami vibrasi',
-    'Stop Produksi', 'Hendra', null, 'RESOLVED', `${today} 07:30:00`, `${today} 09:00:00`, 'Teknisi 2'
+    'Stop Produksi', 'Operator Hendra', null, 'RESOLVED', `${today} 07:30:00`, `${today} 09:00:00`, 'Teknisi Rudi'
   );
 
   // 4. Seed Production Records matching PRD §6.2 example:
@@ -152,18 +161,25 @@ function seedData() {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  // Line 02 machine breakdown totaling 820 OK (M10 adjusted to 150 to reach 820 exactly)
-  const line2Breakdown = [100, 95, 0, 100, 0, 90, 85, 100, 100, 150];
+  // Line 02 machine breakdown matching PRD & prompt: 100/95/0/100/0/90/85/100/100/50 (= 720)
+  // plus All Line record of 100 OK to total 820 OK.
+  const line2Breakdown = [100, 95, 0, 100, 0, 90, 85, 100, 100, 50];
   line2Breakdown.forEach((ok, idx) => {
     const mId = getMachineId(2, idx + 1);
-    const reject = ok > 0 ? Math.floor(ok * 0.03) : 0;
+    const reject = ok > 0 ? Math.max(1, Math.floor(ok * 0.03)) : 0;
     insertProduction.run(
       2, mId, today, 1, '10:00', ok, reject, 'Operator L02',
-      `Production seed Machine ${idx + 1}`, `${today} 10:00:00`
+      `Production seed Machine ${String(idx + 1).padStart(2, '0')}`, `${today} 10:00:00`
     );
   });
 
-  // Other lines: create records that sum up to target numbers
+  // All Line record for Line 02: 100 OK + 3 Reject
+  insertProduction.run(
+    2, null, today, 1, '10:15', 100, 3, 'Operator L02',
+    'Line 02 All Line Aggregate Batch', `${today} 10:15:00`
+  );
+
+  // Other lines: distribute records across machines to exactly reach target numbers
   const otherLines = [
     { line: 1, ok: 950 },
     { line: 3, ok: 1020 },
@@ -177,13 +193,12 @@ function seedData() {
   ];
 
   otherLines.forEach(item => {
-    // Distribute among 10 machines
     const basePerMachine = Math.floor(item.ok / 10);
     const remainder = item.ok % 10;
     for (let m = 1; m <= 10; m++) {
       const ok = basePerMachine + (m <= remainder ? 1 : 0);
       const mId = getMachineId(item.line, m);
-      const reject = Math.floor(ok * 0.03);
+      const reject = Math.max(1, Math.floor(ok * 0.03));
       insertProduction.run(
         item.line, mId, today, 1, '10:30', ok, reject, `Operator L${String(item.line).padStart(2, '0')}`,
         'Initial shift 1 production', `${today} 10:30:00`
@@ -196,5 +211,6 @@ function seedData() {
 
 module.exports = {
   db,
-  initDb
+  initDb,
+  seedData
 };

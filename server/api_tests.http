@@ -1,0 +1,108 @@
+### 1. GET Dashboard Summary
+GET http://localhost:3000/api/dashboard
+Accept: application/json
+
+### 2. GET Dashboard with Specific Date
+GET http://localhost:3000/api/dashboard?date=2026-11-24
+Accept: application/json
+
+### 3. GET All Production Lines
+GET http://localhost:3000/api/lines
+Accept: application/json
+
+### 4. GET Production Lines Filtered by Date & Shift
+GET http://localhost:3000/api/lines?date=2026-11-24&shift=1
+Accept: application/json
+
+### 5. GET Line 02 Machines & Production Details
+GET http://localhost:3000/api/lines/2/machines
+Accept: application/json
+
+### 6. GET Production Records
+GET http://localhost:3000/api/production?line_id=2&date=2026-11-24
+Accept: application/json
+
+### 7. POST Create New Production Record (CRUD - Create)
+POST http://localhost:3000/api/production
+Content-Type: application/json
+
+{
+  "line_id": 2,
+  "machine_id": 1,
+  "production_date": "2026-11-24",
+  "shift": 1,
+  "production_time": "14:00",
+  "production_ok": 850,
+  "reject_qty": 30,
+  "operator_name": "Operator Budi",
+  "notes": "Testing batch acceptance verification"
+}
+
+### 8. PUT Update Production Record (CRUD - Update)
+PUT http://localhost:3000/api/production/1
+Content-Type: application/json
+
+{
+  "production_ok": 120,
+  "reject_qty": 5,
+  "notes": "Updated output quantity"
+}
+
+### 9. DELETE Production Record (CRUD - Delete)
+DELETE http://localhost:3000/api/production/1
+Accept: application/json
+
+### 10. GET All Machine Problems
+GET http://localhost:3000/api/problems
+Accept: application/json
+
+### 11. GET Problem by ID (e.g. P001)
+GET http://localhost:3000/api/problems/P001
+Accept: application/json
+
+### 12. POST Report New Problem (Starts with status OPEN)
+POST http://localhost:3000/api/problems
+Content-Type: application/json
+
+{
+  "line_id": 2,
+  "machine_id": 14,
+  "problem_category": "Mechanical",
+  "description": "Bearing conveyor mengalami overheating dan getaran tinggi",
+  "impact": "Stop Produksi",
+  "reported_by": "Operator Budi"
+}
+
+### 13. PUT Update Problem Status to IN PROGRESS
+PUT http://localhost:3000/api/problems/P001
+Content-Type: application/json
+
+{
+  "problem_status": "IN PROGRESS",
+  "updated_by": "Teknisi Rudi"
+}
+
+### 14. PUT Update Problem Status to RESOLVED
+PUT http://localhost:3000/api/problems/P001
+Content-Type: application/json
+
+{
+  "problem_status": "RESOLVED",
+  "updated_by": "Teknisi Rudi"
+}
+
+### 15. DELETE Problem (Supervisor Action)
+DELETE http://localhost:3000/api/problems/P001
+Accept: application/json
+
+### 16. PUT Override Machine Status to MAINTENANCE
+PUT http://localhost:3000/api/machines/20/status
+Content-Type: application/json
+
+{
+  "status": "MAINTENANCE"
+}
+
+### 17. POST Reset Database to Initial Seed State
+POST http://localhost:3000/api/reset
+Content-Type: application/json

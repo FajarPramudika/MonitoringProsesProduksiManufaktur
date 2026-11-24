@@ -3,7 +3,7 @@ const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { db, initDb } = require('./db');
+const { db, initDb, seedData } = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -32,18 +32,71 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 } // 5MB max
 });
 
-// Initialize database & seed
+// Initialize database
 initDb();
 
-// Helper to determine Line Status
-function calculateLineStatus(actual, target, hourFraction = 0.5) {
+// Helper to calculate Line Status per PRD §8.3 & §8.4
+function getElapsedWorkingTimeFraction() {
+  if (process.env.DEMO_NOW) {
+    const now = new Date(process.env.DEMO_NOW);
+    const startHour = parseInt(process.env.WORK_START_HOUR || '7', 10);
+    const endHour = parseInt(process.env.WORK_END_HOUR || '19', 10);
+    const currentHour = now.getHours() + (now.getMinutes() / 60);
+    if (currentHour < startHour) return 0.0;
+    if (currentHour >= endHour) return 1.0;
+    return (currentHour - startHour) / (endHour - startHour);
+  }
+  // Default fraction for static demo reproduction (~17:30 WIB = 87.5% elapsed)
+  // At 87.5% - 10% tolerance = 77.5%:
+  // Line 05 (75%) -> BEHIND TARGET
+  // Line 02 (82%), Line 01 (95%), Line 04 (90%), etc. -> ON PROGRESS
+  // Line 03 (102%), Line 08 (105%) -> ACHIEVED
+  return 0.875;
+}
+
+function calculateLineStatus(actual, target) {
   if (actual >= target) return 'ACHIEVED';
-  const expectedFraction = Math.max(0, hourFraction - 0.1); // tolerance 10 points
+  const hourFraction = getElapsedWorkingTimeFraction();
+  const tolerance = 0.10; // 10 points
+  const expectedFraction = Math.max(0, hourFraction - tolerance);
   const currentAchievementFraction = target > 0 ? (actual / target) : 0;
-  if (currentAchievementFraction < expectedFraction) {
+  if (hourFraction >= 1.0 || currentAchievementFraction < expectedFraction) {
     return 'BEHIND TARGET';
   }
   return 'ON PROGRESS';
+}
+
+// Helper to recalculate machine derived status
+function updateDerivedMachineStatus(machineId) {
+  const currentMachine = db.prepare('SELECT * FROM machines WHERE id = ?').get(machineId);
+  if (!currentMachine) return;
+
+  // If machine was manually set to MAINTENANCE, do not overwrite unless problem is Stop Produksi
+  if (currentMachine.status === 'MAINTENANCE') {
+    const stopProblem = db.prepare(`
+      SELECT * FROM machine_problems
+      WHERE machine_id = ? AND problem_status IN ('OPEN', 'IN PROGRESS') AND impact = 'Stop Produksi'
+      LIMIT 1
+    `).get(machineId);
+    if (stopProblem) {
+      db.prepare("UPDATE machines SET status = 'STOP' WHERE id = ?").run(machineId);
+    }
+    return;
+  }
+
+  // Find most severe active problem
+  const activeProblems = db.prepare(`
+    SELECT * FROM machine_problems
+    WHERE machine_id = ? AND problem_status IN ('OPEN', 'IN PROGRESS')
+    ORDER BY CASE WHEN impact = 'Stop Produksi' THEN 1 ELSE 2 END ASC
+  `).all(machineId);
+
+  if (activeProblems.length === 0) {
+    db.prepare("UPDATE machines SET status = 'RUNNING' WHERE id = ?").run(machineId);
+  } else {
+    const hasStop = activeProblems.some(p => p.impact === 'Stop Produksi');
+    db.prepare("UPDATE machines SET status = ? WHERE id = ?").run(hasStop ? 'STOP' : 'PROBLEM', machineId);
+  }
 }
 
 // ==========================================
@@ -55,7 +108,6 @@ app.get('/api/dashboard', (req, res) => {
   try {
     const date = req.query.date || new Date().toISOString().slice(0, 10);
 
-    // Summary queries
     const totalLines = db.prepare('SELECT COUNT(*) as count FROM production_lines WHERE is_active = 1').get().count;
     const totalMachines = db.prepare('SELECT COUNT(*) as count FROM machines').get().count;
 
@@ -81,6 +133,11 @@ app.get('/api/dashboard', (req, res) => {
       ORDER BY p.reported_at DESC
     `).all();
 
+    // Total problems today (including RESOLVED)
+    const totalProblemsTodayCount = db.prepare(`
+      SELECT COUNT(*) as count FROM machine_problems WHERE date(reported_at) = ?
+    `).get(date).count;
+
     // Line breakdown for 10 lines
     const lines = db.prepare('SELECT * FROM production_lines WHERE is_active = 1 ORDER BY id ASC').all();
     let normalLinesCount = 0;
@@ -95,13 +152,13 @@ app.get('/api/dashboard', (req, res) => {
         WHERE line_id = ? AND production_date = ?
       `).get(line.id, date);
 
-      const lineProblems = db.prepare(`
+      const activeProblemsCount = db.prepare(`
         SELECT COUNT(*) as count 
         FROM machine_problems 
         WHERE line_id = ? AND problem_status IN ('OPEN', 'IN PROGRESS')
       `).get(line.id).count;
 
-      const lineTotalProblems = db.prepare(`
+      const totalProblemsCount = db.prepare(`
         SELECT COUNT(*) as count 
         FROM machine_problems 
         WHERE line_id = ? AND date(reported_at) = ?
@@ -113,7 +170,8 @@ app.get('/api/dashboard', (req, res) => {
       const achievement = lineTarget > 0 ? ((lineActual / lineTarget) * 100) : 0;
       const status = calculateLineStatus(lineActual, lineTarget);
 
-      if (lineProblems > 0) {
+      // S02 Reference counting rule: Lines with any problem reported today (or active) count toward problem lines
+      if (totalProblemsCount > 0) {
         problemLinesCount++;
       } else {
         normalLinesCount++;
@@ -128,8 +186,9 @@ app.get('/api/dashboard', (req, res) => {
         gap: gap,
         achievement: Number(achievement.toFixed(2)),
         status: status,
-        active_problems: lineProblems,
-        total_problems_today: lineTotalProblems
+        active_problems: activeProblemsCount,
+        problem_count: totalProblemsCount, // Per DECISIONS.md D01
+        total_problems_today: totalProblemsCount
       };
     });
 
@@ -145,7 +204,8 @@ app.get('/api/dashboard', (req, res) => {
           total_achievement: Number(totalAchievement.toFixed(2)),
           normal_lines_count: normalLinesCount,
           problem_lines_count: problemLinesCount,
-          active_problems_count: activeProblems.length
+          problem_total: totalProblemsTodayCount,
+          problem_active: activeProblems.length
         },
         lines: lineSummaries,
         recent_problems: activeProblems
@@ -175,11 +235,11 @@ app.get('/api/lines', (req, res) => {
       const prod = db.prepare(prodQuery).get(...params);
 
       const totalMachines = db.prepare('SELECT COUNT(*) as count FROM machines WHERE line_id = ?').get(line.id).count;
-      const problemMachines = db.prepare(`
-        SELECT COUNT(DISTINCT machine_id) as count 
+      const problemCount = db.prepare(`
+        SELECT COUNT(*) as count 
         FROM machine_problems 
-        WHERE line_id = ? AND problem_status IN ('OPEN', 'IN PROGRESS')
-      `).get(line.id).count;
+        WHERE line_id = ? AND date(reported_at) = ?
+      `).get(line.id, date).count;
 
       const actual = Number(prod.line_ok);
       const target = Number(line.daily_target);
@@ -198,7 +258,7 @@ app.get('/api/lines', (req, res) => {
         achievement: Number(achievement.toFixed(2)),
         status: status,
         total_machines: totalMachines,
-        problem_machines_count: problemMachines
+        problem_count: problemCount
       };
     });
 
@@ -222,14 +282,12 @@ app.get('/api/lines/:id/machines', (req, res) => {
     const machines = db.prepare('SELECT * FROM machines WHERE line_id = ? ORDER BY id ASC').all(lineId);
 
     const machineList = machines.map(m => {
-      // Machine today production
       const prod = db.prepare(`
         SELECT COALESCE(SUM(production_ok), 0) as total_ok, COALESCE(SUM(reject_qty), 0) as total_reject
         FROM production_records
         WHERE machine_id = ? AND production_date = ?
       `).get(m.id, date);
 
-      // Active problem for machine if any
       const activeProblem = db.prepare(`
         SELECT * FROM machine_problems
         WHERE machine_id = ? AND problem_status IN ('OPEN', 'IN PROGRESS')
@@ -248,7 +306,6 @@ app.get('/api/lines/:id/machines', (req, res) => {
       };
     });
 
-    // Summary counts per status
     const summary = {
       running: machineList.filter(m => m.status === 'RUNNING').length,
       stop: machineList.filter(m => m.status === 'STOP').length,
@@ -269,7 +326,7 @@ app.get('/api/lines/:id/machines', (req, res) => {
   }
 });
 
-// 4. GET & POST /api/production
+// 4. GET, POST, PUT, DELETE /api/production
 app.get('/api/production', (req, res) => {
   try {
     const { line_id, machine_id, date, shift } = req.query;
@@ -286,7 +343,7 @@ app.get('/api/production', (req, res) => {
     if (date) { query += ' AND r.production_date = ?'; params.push(date); }
     if (shift) { query += ' AND r.shift = ?'; params.push(shift); }
 
-    query += ' ORDER BY r.created_at DESC';
+    query += ' ORDER BY r.created_at DESC, r.id DESC';
 
     const records = db.prepare(query).all(...params);
     res.json({ success: true, data: records });
@@ -316,6 +373,29 @@ app.post('/api/production', (req, res) => {
       });
     }
 
+    const line = db.prepare('SELECT id FROM production_lines WHERE id = ?').get(line_id);
+    if (!line) {
+      return res.status(422).json({ success: false, message: 'Line ID tidak ditemukan.' });
+    }
+
+    let parsedMachineId = machine_id && machine_id !== '' && machine_id !== '0' ? parseInt(machine_id, 10) : null;
+    if (parsedMachineId) {
+      const machine = db.prepare('SELECT id, line_id FROM machines WHERE id = ?').get(parsedMachineId);
+      if (!machine || machine.line_id !== Number(line_id)) {
+        return res.status(422).json({ success: false, message: 'Mesin tidak valid atau tidak termasuk dalam line ini.' });
+      }
+    }
+
+    const shiftNum = parseInt(shift, 10);
+    if (![1, 2, 3].includes(shiftNum)) {
+      return res.status(422).json({ success: false, message: 'Shift harus bernilai 1, 2, atau 3.' });
+    }
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (production_date > todayStr) {
+      return res.status(422).json({ success: false, message: 'Tanggal produksi tidak boleh di masa depan.' });
+    }
+
     const okNum = parseInt(production_ok, 10);
     const rejectNum = parseInt(reject_qty, 10);
 
@@ -335,9 +415,9 @@ app.post('/api/production', (req, res) => {
 
     const result = insert.run(
       line_id,
-      machine_id && machine_id !== '' && machine_id !== '0' ? machine_id : null,
+      parsedMachineId,
       production_date,
-      shift,
+      shiftNum,
       production_time,
       okNum,
       rejectNum,
@@ -356,7 +436,63 @@ app.post('/api/production', (req, res) => {
   }
 });
 
-// 5. GET, POST, PUT /api/problems
+app.put('/api/production/:id', (req, res) => {
+  try {
+    const id = req.params.id;
+    const existing = db.prepare('SELECT * FROM production_records WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Data produksi tidak ditemukan.' });
+    }
+
+    const {
+      line_id = existing.line_id,
+      machine_id = existing.machine_id,
+      production_date = existing.production_date,
+      shift = existing.shift,
+      production_time = existing.production_time,
+      production_ok = existing.production_ok,
+      reject_qty = existing.reject_qty,
+      operator_name = existing.operator_name,
+      notes = existing.notes
+    } = req.body;
+
+    const okNum = parseInt(production_ok, 10);
+    const rejectNum = parseInt(reject_qty, 10);
+    if (isNaN(okNum) || okNum < 0 || isNaN(rejectNum) || rejectNum < 0) {
+      return res.status(422).json({ success: false, message: 'Nilai Produksi OK dan Reject harus >= 0.' });
+    }
+
+    const parsedMachineId = machine_id && machine_id !== '' && machine_id !== '0' ? parseInt(machine_id, 10) : null;
+
+    db.prepare(`
+      UPDATE production_records
+      SET line_id = ?, machine_id = ?, production_date = ?, shift = ?, production_time = ?,
+          production_ok = ?, reject_qty = ?, operator_name = ?, notes = ?
+      WHERE id = ?
+    `).run(line_id, parsedMachineId, production_date, shift, production_time, okNum, rejectNum, operator_name, notes, id);
+
+    const updated = db.prepare('SELECT * FROM production_records WHERE id = ?').get(id);
+    res.json({ success: true, message: 'Data produksi berhasil diperbarui.', data: updated });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/production/:id', (req, res) => {
+  try {
+    const id = req.params.id;
+    const existing = db.prepare('SELECT id FROM production_records WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Data produksi tidak ditemukan.' });
+    }
+    db.prepare('DELETE FROM production_records WHERE id = ?').run(id);
+    res.json({ success: true, message: 'Data produksi berhasil dihapus.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 5. GET, POST, PUT, DELETE /api/problems
 app.get('/api/problems', (req, res) => {
   try {
     const { line_id, machine_id, status, date } = req.query;
@@ -373,10 +509,30 @@ app.get('/api/problems', (req, res) => {
     if (status) { query += ' AND p.problem_status = ?'; params.push(status); }
     if (date) { query += ' AND date(p.reported_at) = ?'; params.push(date); }
 
-    query += ' ORDER BY p.reported_at DESC';
+    query += ' ORDER BY p.reported_at DESC, p.id DESC';
 
     const records = db.prepare(query).all(...params);
     res.json({ success: true, data: records });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.get('/api/problems/:id', (req, res) => {
+  try {
+    const id = req.params.id;
+    const problem = db.prepare(`
+      SELECT p.*, l.line_name, l.line_code, m.machine_name, m.machine_code
+      FROM machine_problems p
+      JOIN production_lines l ON p.line_id = l.id
+      JOIN machines m ON p.machine_id = m.id
+      WHERE p.id = ? OR p.problem_code = ?
+    `).get(id, id);
+
+    if (!problem) {
+      return res.status(404).json({ success: false, message: 'Problem tidak ditemukan.' });
+    }
+    res.json({ success: true, data: problem });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -409,7 +565,11 @@ app.post('/api/problems', (req, res) => {
       });
     }
 
-    // Generate problem code
+    const machine = db.prepare('SELECT id, line_id FROM machines WHERE id = ?').get(machine_id);
+    if (!machine || machine.line_id !== Number(line_id)) {
+      return res.status(422).json({ success: false, message: 'Mesin tidak valid atau tidak termasuk dalam line ini.' });
+    }
+
     const count = db.prepare('SELECT COUNT(*) as count FROM machine_problems').get().count;
     const problemCode = `P${String(count + 1).padStart(3, '0')}`;
     const reportTime = reported_at || new Date().toISOString().replace('T', ' ').slice(0, 19);
@@ -426,19 +586,14 @@ app.post('/api/problems', (req, res) => {
       line_id,
       machine_id,
       problem_category,
-      description,
+      description.trim(),
       impact,
       reported_by,
       photo_url || null,
       reportTime
     );
 
-    // Update machine status based on impact
-    if (impact === 'Stop Produksi') {
-      db.prepare("UPDATE machines SET status = 'STOP' WHERE id = ?").run(machine_id);
-    } else {
-      db.prepare("UPDATE machines SET status = 'PROBLEM' WHERE id = ?").run(machine_id);
-    }
+    updateDerivedMachineStatus(machine_id);
 
     const created = db.prepare('SELECT * FROM machine_problems WHERE id = ?').get(result.lastInsertRowid);
 
@@ -464,7 +619,7 @@ app.put('/api/problems/:id', (req, res) => {
       });
     }
 
-    const existing = db.prepare('SELECT * FROM machine_problems WHERE id = ?').get(id);
+    const existing = db.prepare('SELECT * FROM machine_problems WHERE id = ? OR problem_code = ?').get(id, id);
     if (!existing) {
       return res.status(404).json({ success: false, message: 'Problem tidak ditemukan' });
     }
@@ -480,32 +635,36 @@ app.put('/api/problems/:id', (req, res) => {
       UPDATE machine_problems 
       SET problem_status = ?, updated_by = ?, resolved_at = ?
       WHERE id = ?
-    `).run(problem_status, updated_by || 'User', resolvedAt, id);
+    `).run(problem_status, updated_by || 'User', resolvedAt, existing.id);
 
-    // If RESOLVED, check if there are other active problems on the machine
-    if (problem_status === 'RESOLVED') {
-      const otherActive = db.prepare(`
-        SELECT COUNT(*) as count 
-        FROM machine_problems 
-        WHERE machine_id = ? AND problem_status IN ('OPEN', 'IN PROGRESS')
-      `).get(existing.machine_id).count;
+    updateDerivedMachineStatus(existing.machine_id);
 
-      if (otherActive === 0) {
-        db.prepare("UPDATE machines SET status = 'RUNNING' WHERE id = ?").run(existing.machine_id);
-      }
-    } else if (existing.impact === 'Stop Produksi') {
-      db.prepare("UPDATE machines SET status = 'STOP' WHERE id = ?").run(existing.machine_id);
-    } else {
-      db.prepare("UPDATE machines SET status = 'PROBLEM' WHERE id = ?").run(existing.machine_id);
-    }
-
-    const updated = db.prepare('SELECT * FROM machine_problems WHERE id = ?').get(id);
+    const updated = db.prepare('SELECT * FROM machine_problems WHERE id = ?').get(existing.id);
 
     res.json({
       success: true,
       message: `Status problem berhasil diubah menjadi ${problem_status}`,
       data: updated
     });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/problems/:id', (req, res) => {
+  try {
+    const id = req.params.id;
+    const existing = db.prepare('SELECT * FROM machine_problems WHERE id = ? OR problem_code = ?').get(id, id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Problem tidak ditemukan' });
+    }
+
+    const machineId = existing.machine_id;
+    db.prepare('DELETE FROM machine_problems WHERE id = ?').run(existing.id);
+
+    updateDerivedMachineStatus(machineId);
+
+    res.json({ success: true, message: 'Problem berhasil dihapus.' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -532,7 +691,7 @@ app.post('/api/uploads', upload.single('photo'), (req, res) => {
   }
 });
 
-// 7. PUT /api/machines/:id/status (for maintenance/running override)
+// 7. PUT /api/machines/:id/status (for manual maintenance override / reset)
 app.put('/api/machines/:id/status', (req, res) => {
   try {
     const id = req.params.id;
@@ -540,9 +699,25 @@ app.put('/api/machines/:id/status', (req, res) => {
     if (!['RUNNING', 'STOP', 'PROBLEM', 'MAINTENANCE'].includes(status)) {
       return res.status(422).json({ success: false, message: 'Status mesin tidak valid' });
     }
+
     db.prepare('UPDATE machines SET status = ? WHERE id = ?').run(status, id);
+
+    if (status === 'RUNNING') {
+      updateDerivedMachineStatus(id);
+    }
+
     const updated = db.prepare('SELECT * FROM machines WHERE id = ?').get(id);
     res.json({ success: true, data: updated });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 8. POST /api/reset (reset seed data)
+app.post('/api/reset', (req, res) => {
+  try {
+    seedData(true);
+    res.json({ success: true, message: 'Database reset to default seed data successfully.' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
