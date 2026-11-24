@@ -14,6 +14,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Dns
+import com.example.monitoringprosesproduksimanufaktur.ui.components.SecondaryButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +40,8 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextSecondary
 @Composable
 fun RoleSelectScreen(
     onRoleSelected: (Role, String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenApiConfig: (() -> Unit)? = null
 ) {
     var userName by remember { mutableStateOf("") }
 
@@ -98,6 +102,15 @@ fun RoleSelectScreen(
             role = Role.SUPERVISOR,
             onClick = { onRoleSelected(Role.SUPERVISOR, userName) }
         )
+
+        if (onOpenApiConfig != null) {
+            Spacer(modifier = Modifier.height(4.dp))
+            SecondaryButton(
+                text = "Status & Pengaturan Server API",
+                onClick = onOpenApiConfig,
+                icon = Icons.Outlined.Dns
+            )
+        }
     }
 }
 

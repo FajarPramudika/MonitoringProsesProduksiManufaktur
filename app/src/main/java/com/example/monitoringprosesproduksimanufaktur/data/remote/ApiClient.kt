@@ -18,6 +18,12 @@ object ApiClient {
     private var retrofit: Retrofit? = null
     private var currentBaseUrl: String = DEFAULT_BASE_URL
 
+    fun init(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        currentBaseUrl = prefs.getString(KEY_BASE_URL, DEFAULT_BASE_URL) ?: DEFAULT_BASE_URL
+        retrofit = null
+    }
+
     fun getBaseUrl(context: Context? = null): String {
         if (context != null) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

@@ -19,6 +19,7 @@ import com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository
 import com.example.monitoringprosesproduksimanufaktur.data.repository.AppRepository
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.MachineStatus
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.Role
+import com.example.monitoringprosesproduksimanufaktur.ui.components.ApiConfigDialog
 import com.example.monitoringprosesproduksimanufaktur.ui.components.ConfirmDialog
 import com.example.monitoringprosesproduksimanufaktur.ui.screens.history.HistoryScreen
 import com.example.monitoringprosesproduksimanufaktur.ui.screens.home.HomeScreen
@@ -55,6 +56,7 @@ fun AppNavGraph(
     val errorMessage by AppRepository.errorMessage.collectAsState()
 
     var showSwitchRoleConfirm by remember { mutableStateOf(false) }
+    var showApiConfigDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         AppRepository.refreshAll()
@@ -76,7 +78,8 @@ fun AppNavGraph(
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.RoleSelect.route) { inclusive = true }
                     }
-                }
+                },
+                onOpenApiConfig = { showApiConfigDialog = true }
             )
         }
 
@@ -95,6 +98,7 @@ fun AppNavGraph(
                 onRetry = {
                     coroutineScope.launch { AppRepository.refreshAll() }
                 },
+                onOpenApiConfig = { showApiConfigDialog = true },
                 onNavigate = { route ->
                     if (route != Screen.Home.route) {
                         navController.navigate(route)
@@ -373,6 +377,17 @@ fun AppNavGraph(
                 }
             },
             onDismiss = { showSwitchRoleConfirm = false }
+        )
+    }
+
+    if (showApiConfigDialog) {
+        ApiConfigDialog(
+            onDismissRequest = { showApiConfigDialog = false },
+            onUrlApplied = {
+                coroutineScope.launch {
+                    AppRepository.refreshAll()
+                }
+            }
         )
     }
 }

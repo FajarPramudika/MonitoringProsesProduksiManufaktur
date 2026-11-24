@@ -30,7 +30,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.Role
+import androidx.compose.material.icons.outlined.Dns
 import com.example.monitoringprosesproduksimanufaktur.ui.components.PrimaryButton
+import com.example.monitoringprosesproduksimanufaktur.ui.components.SecondaryButton
 import com.example.monitoringprosesproduksimanufaktur.ui.components.RoleBadge
 import com.example.monitoringprosesproduksimanufaktur.ui.components.getRoleIcon
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.MonitoringTheme
@@ -76,7 +78,8 @@ fun RoleMenuBottomSheet(
     userName: String,
     onSwitchRoleClick: () -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenApiConfig: (() -> Unit)? = null
 ) {
     val sheetState = rememberModalBottomSheetState()
     val permissions = getRolePermissionsSummary(role)
@@ -161,6 +164,14 @@ fun RoleMenuBottomSheet(
                 onClick = onSwitchRoleClick,
                 icon = Icons.Outlined.SwitchAccount
             )
+
+            if (onOpenApiConfig != null) {
+                SecondaryButton(
+                    text = "Status & Pengaturan Server API",
+                    onClick = onOpenApiConfig,
+                    icon = Icons.Outlined.Dns
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
         }

@@ -2,6 +2,7 @@ package com.example.monitoringprosesproduksimanufaktur.data.repository
 
 import com.example.monitoringprosesproduksimanufaktur.data.model.*
 import com.example.monitoringprosesproduksimanufaktur.data.remote.ApiClient
+import com.example.monitoringprosesproduksimanufaktur.data.remote.ApiService
 import com.example.monitoringprosesproduksimanufaktur.data.repo.DashboardSummary
 import com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository
 import com.example.monitoringprosesproduksimanufaktur.data.repo.LineData
@@ -25,8 +26,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.asRequestBody
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import java.io.File
+import java.util.concurrent.TimeUnit
+
+data class ConnectionCheckResult(
+    val isConnected: Boolean,
+    val httpCode: Int = 0,
+    val latencyMs: Long = 0,
+    val message: String
+)
 
 object AppRepository {
 
@@ -430,6 +442,59 @@ object AppRepository {
             } else null
         } catch (e: Exception) {
             null
+        }
+    }
+
+    suspend fun testConnection(targetUrl: String? = null): ConnectionCheckResult = withContext(Dispatchers.IO) {
+        val startTime = System.currentTimeMillis()
+        try {
+            val testService = if (!targetUrl.isNullOrBlank()) {
+                val formatted = if (targetUrl.endsWith("/")) targetUrl else "$targetUrl/"
+                val client = OkHttpClient.Builder()
+                    .connectTimeout(5, TimeUnit.SECONDS)
+                    .readTimeout(5, TimeUnit.SECONDS)
+                    .build()
+                Retrofit.Builder()
+                    .baseUrl(formatted)
+                    .client(client)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build()
+                    .create(ApiService::class.java)
+            } else {
+                ApiClient.getService()
+            }
+            val response = testService.getDashboard()
+            val latency = System.currentTimeMillis() - startTime
+            if (response.success) {
+                _isOffline.value = false
+                ConnectionCheckResult(
+                    isConnected = true,
+                    httpCode = 200,
+                    latencyMs = latency,
+                    message = "Berhasil terhubung ke server API (${latency} ms)"
+                )
+            } else {
+                ConnectionCheckResult(
+                    isConnected = false,
+                    httpCode = 200,
+                    latencyMs = latency,
+                    message = response.message ?: "Server merespons tetapi data tidak valid"
+                )
+            }
+        } catch (e: Exception) {
+            val latency = System.currentTimeMillis() - startTime
+            val errMsg = when {
+                e is java.net.ConnectException -> "Koneksi ditolak (Connection Refused). Pastikan server backend sudah aktif (npm start)."
+                e is java.net.SocketTimeoutException -> "Koneksi timeout (5 detik). Pastikan HP dan PC berada pada jaringan Wi-Fi yang sama."
+                e is java.net.UnknownHostException -> "Host tidak ditemukan. Periksa kembali format IP atau domain URL server."
+                else -> e.localizedMessage ?: "Gagal terhubung ke server backend"
+            }
+            ConnectionCheckResult(
+                isConnected = false,
+                httpCode = 0,
+                latencyMs = latency,
+                message = errMsg
+            )
         }
     }
 

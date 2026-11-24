@@ -14,6 +14,7 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.MonitoringTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.example.monitoringprosesproduksimanufaktur.data.remote.ApiClient.init(applicationContext)
         enableEdgeToEdge()
         setContent {
             MonitoringTheme {

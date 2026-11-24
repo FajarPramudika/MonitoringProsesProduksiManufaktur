@@ -54,3 +54,27 @@ Dokumen pencatatan keputusan arsitektur, resolusi konflik data/desain, dan penan
 - **Konteks:** Standard lokalisasi angka Indonesia.
 - **Keputusan:** Seluruh angka menggunakan titik sebagai pemisah ribuan (contoh: `1.000`, `9.140`, `10.000`) dan koma sebagai pemisah desimal (contoh: `91,4%`, `3,41%`). Implementasi menggunakan utility formatter `NumberFormat.getInstance(Locale("id", "ID"))`.
 - **Sumber Menang:** Hard Constraint & Desain.md §2.
+
+---
+
+### D06: Penanganan Status Bar Inset pada Device Fisik
+- **Konteks:** Pada device fisik Android (edge-to-edge), status bar sistem menimpa header `AppTopBar`.
+- **Keputusan:** Menambahkan modifier `.statusBarsPadding()` pada container utama `AppTopBar.kt` dengan background `Surface`. Ini memastikan konten header (judul dan avatar) tetap sejajar sempurna di bawah status bar jam/notifikasi pada semua jenis layar (punch-hole, notch, pill).
+- **Sumber Menang:** Evaluasi Device Fisik & User Feedback.
+
+---
+
+### D07: Modal Status Koneksi API & Kustomisasi Endpoint Multi-Mode
+- **Konteks:** Pengujian pada perangkat fisik memerlukan pemilihan metode koneksi yang fleksibel (USB adb reverse, Wi-Fi LAN, atau Android Studio Emulator loopback 10.0.2.2). Pengguna juga memerlukan visibilitas status API secara langsung (online/offline, HTTP code, dan latensi).
+- **Keputusan:**
+  1. Membuat komponen `ApiConfigDialog.kt` dengan 3 preset siap pakai:
+     - Kabel Data USB (ADB Reverse): `http://localhost:3000/api/` (via `adb reverse tcp:3000 tcp:3000`).
+     - Wi-Fi / LAN: `http://192.168.0.219:3000/api/` (IP Wi-Fi komputer).
+     - Android Emulator: `http://10.0.2.2:3000/api/`.
+  2. Menyediakan fungsi pengujian koneksi langsung (`AppRepository.testConnection()`) yang mengembalikan status koneksi, latensi dalam milidetik, dan pesan diagnosis error.
+  3. Menyediakan input teks untuk kustomisasi manual URL API dan persistensi ke `SharedPreferences` via `ApiClient`.
+  4. Titik akses modal dibuat intuitif:
+     - Ketukan pada banner offline ("Data terakhir diperbarui...").
+     - Tombol "Status & Pengaturan Server API" pada `RoleSelectScreen` dan `RoleMenuBottomSheet`.
+- **Sumber Menang:** User Request & Observasi Deployment Device Fisik.
+

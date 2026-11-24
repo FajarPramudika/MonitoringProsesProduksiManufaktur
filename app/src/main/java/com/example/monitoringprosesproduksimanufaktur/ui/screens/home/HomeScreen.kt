@@ -96,7 +96,8 @@ fun HomeScreen(
     isLoading: Boolean = false,
     isOffline: Boolean = false,
     errorMessage: String? = null,
-    onRetry: () -> Unit = {}
+    onRetry: () -> Unit = {},
+    onOpenApiConfig: () -> Unit = {}
 ) {
     var showRoleSheet by remember { mutableStateOf(false) }
     var selectedFilterDate by remember { mutableStateOf("Hari ini") }
@@ -110,7 +111,11 @@ fun HomeScreen(
                 showRoleSheet = false
                 onSwitchRoleRequested()
             },
-            onDismiss = { showRoleSheet = false }
+            onDismiss = { showRoleSheet = false },
+            onOpenApiConfig = {
+                showRoleSheet = false
+                onOpenApiConfig()
+            }
         )
     }
 
@@ -173,10 +178,14 @@ fun HomeScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clickable { onOpenApiConfig() }
                                 .background(NeutralContainer)
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
                                 Icon(
                                     imageVector = Icons.Outlined.CloudOff,
                                     contentDescription = null,
@@ -185,9 +194,10 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Data terakhir diperbarui pukul ${Formatter.formatTimeNow()}",
+                                    text = "Data terakhir diperbarui pukul ${Formatter.formatTimeNow()} (Ketuk untuk atur API)",
                                     fontSize = 12.sp,
-                                    color = TextSecondary
+                                    color = TextSecondary,
+                                    modifier = Modifier.weight(1f)
                                 )
                             }
                         }
