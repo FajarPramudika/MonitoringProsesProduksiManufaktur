@@ -11,7 +11,9 @@ data class DashboardSummary(
     @SerializedName("total_achievement") val totalAchievement: Double = 0.0,
     @SerializedName("normal_lines_count") val normalLinesCount: Int = 0,
     @SerializedName("problem_lines_count") val problemLinesCount: Int = 0,
-    @SerializedName("active_problems_count") val activeProblemsCount: Int = 0
+    @SerializedName("active_problems_count") val activeProblemsCount: Int = 0,
+    @SerializedName("problem_total") val problemTotal: Int = 0,
+    @SerializedName("problem_active") val problemActive: Int = 0
 )
 
 data class DashboardData(

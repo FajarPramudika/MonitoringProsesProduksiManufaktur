@@ -120,7 +120,7 @@ object FakeRepository {
         MachineData(7, 2, "M07", "Machine 07", MachineStatus.RUNNING, 85),
         MachineData(8, 2, "M08", "Machine 08", MachineStatus.RUNNING, 100),
         MachineData(9, 2, "M09", "Machine 09", MachineStatus.RUNNING, 100),
-        MachineData(10, 2, "M10", "Machine 10", MachineStatus.RUNNING, 50)
+        MachineData(10, 2, "M10", "Machine 10", MachineStatus.MAINTENANCE, 50)
     )
 
     val sampleProblems = listOf(

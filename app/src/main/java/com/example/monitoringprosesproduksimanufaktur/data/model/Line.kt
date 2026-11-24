@@ -14,5 +14,7 @@ data class Line(
     @SerializedName("status") val status: String = "ON PROGRESS",
     @SerializedName("total_machines") val totalMachines: Int = 10,
     @SerializedName("problem_machines_count") val problemMachinesCount: Int = 0,
-    @SerializedName("active_problems") val activeProblems: Int = 0
+    @SerializedName("active_problems") val activeProblems: Int = 0,
+    @SerializedName("problem_count") val problemCount: Int = 0,
+    @SerializedName("total_problems_today") val totalProblemsToday: Int = 0
 )

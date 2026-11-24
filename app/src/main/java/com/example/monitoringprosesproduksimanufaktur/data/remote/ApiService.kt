@@ -36,6 +36,17 @@ interface ApiService {
         @Body body: Map<String, @JvmSuppressWildcards Any?>
     ): ApiResponse<ProductionRecord>
 
+    @PUT("production/{id}")
+    suspend fun updateProductionRecord(
+        @Path("id") id: Int,
+        @Body body: Map<String, @JvmSuppressWildcards Any?>
+    ): ApiResponse<ProductionRecord>
+
+    @DELETE("production/{id}")
+    suspend fun deleteProductionRecord(
+        @Path("id") id: Int
+    ): ApiResponse<Map<String, Any>>
+
     @GET("problems")
     suspend fun getProblems(
         @Query("line_id") lineId: Int? = null,
@@ -43,6 +54,11 @@ interface ApiService {
         @Query("status") status: String? = null,
         @Query("date") date: String? = null
     ): ApiResponse<List<MachineProblem>>
+
+    @GET("problems/{id}")
+    suspend fun getProblemById(
+        @Path("id") id: String
+    ): ApiResponse<MachineProblem>
 
     @POST("problems")
     suspend fun createProblem(
@@ -54,6 +70,11 @@ interface ApiService {
         @Path("id") problemId: Int,
         @Body body: Map<String, String>
     ): ApiResponse<MachineProblem>
+
+    @DELETE("problems/{id}")
+    suspend fun deleteProblem(
+        @Path("id") problemId: Int
+    ): ApiResponse<Map<String, Any>>
 
     @Multipart
     @POST("uploads")

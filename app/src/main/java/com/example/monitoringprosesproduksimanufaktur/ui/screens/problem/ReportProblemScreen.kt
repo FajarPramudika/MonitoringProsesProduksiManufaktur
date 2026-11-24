@@ -95,7 +95,8 @@ fun ReportProblemScreen(
     modifier: Modifier = Modifier,
     initialLineId: Int = 2,
     initialMachineId: Int = 3,
-    onSubmitSuccess: () -> Unit = {}
+    onSubmitSuccess: () -> Unit = {},
+    onSubmitProblem: (lineId: Int, machineId: Int, category: ProblemCategory, description: String, impact: ProblemImpact) -> Unit = { _, _, _, _, _ -> }
 ) {
     var showRoleMenu by remember { mutableStateOf(false) }
 
@@ -546,6 +547,13 @@ fun ReportProblemScreen(
                         return@PrimaryButton
                     }
                     isSending = true
+                    onSubmitProblem(
+                        selectedLineId,
+                        selectedMachineId,
+                        selectedCategory,
+                        descriptionText.trim(),
+                        selectedImpact
+                    )
                     coroutineScope.launch {
                         kotlinx.coroutines.delay(500)
                         isSending = false
