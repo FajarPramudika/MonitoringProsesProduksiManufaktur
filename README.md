@@ -153,7 +153,7 @@ Aplikasi langsung menampilkan layar **Pilih Peran (S01)** tanpa memerlukan regis
 | **Derived Status Mesin** | Stop Produksi -> `STOP`, Reduced Speed/Minor -> `PROBLEM`, RESOLVED -> `RUNNING` | `server/server.js`, `AppRepository.kt` |
 | **Transisi Status Problem S09** | `OPEN` -> (Mulai Tangani) -> `IN PROGRESS` -> (Tandai Selesai) -> `RESOLVED` | `ProblemDetailScreen.kt`, `ConfirmDialog.kt`, `server/server.js` |
 | **CRUD Data Produksi** | `CREATE (201)`, `READ`, `UPDATE (200)`, `DELETE (200)` | `server/server.js:/api/production`, `AppRepository.kt`, `test_server.js` |
-| **Format Bahasa & Angka** | Format Indonesia: `1.000` (ribuan), `91,4%` (desimal koma), tanpa emoji | `util/Formatter.kt`, `res/values/strings.xml`, `FIDELITY_REPORT.md` |
+| **Format Bahasa & Angka** | Format Indonesia: `1.000` (ribuan), `91,4%` (desimal koma), tanpa emoji | `util/Formatter.kt`, `res/values/strings.xml` |
 
 ---
 
@@ -202,7 +202,5 @@ Aplikasi langsung menampilkan layar **Pilih Peran (S01)** tanpa memerlukan regis
 ## Dokumentasi Teknis
 
 - [DECISIONS.md](DECISIONS.md) — Dokumentasi resolusi teknis (`D01` s.d. `D04`).
-- [REFERENCE_MAP.md](REFERENCE_MAP.md) — Audit 52 *screen* HTML acuan, daftar 23 *reusable composables*, dan pemetaan token CSS.
-- [FIDELITY_REPORT.md](FIDELITY_REPORT.md) — Laporan kepatuhan visual *pixel-match* (`52/52 PASSED`).
 - [Desain.md](Desain.md) — Spesifikasi desain sistem, token warna, tipografi, dan komponen.
 - [design-reference/index.html](design-reference/index.html) — Katalog referensi interaktif hasil ekspor HTML + CSS.
