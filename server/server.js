@@ -570,8 +570,8 @@ app.post('/api/problems', (req, res) => {
       return res.status(422).json({ success: false, message: 'Mesin tidak valid atau tidak termasuk dalam line ini.' });
     }
 
-    const count = db.prepare('SELECT COUNT(*) as count FROM machine_problems').get().count;
-    const problemCode = `P${String(count + 1).padStart(3, '0')}`;
+    const maxRow = db.prepare('SELECT COALESCE(MAX(id), 0) as maxId FROM machine_problems').get();
+    const problemCode = `P${String(maxRow.maxId + 1).padStart(3, '0')}`;
     const reportTime = reported_at || new Date().toISOString().replace('T', ' ').slice(0, 19);
 
     const insert = db.prepare(`

@@ -146,19 +146,3 @@ Aplikasi langsung menampilkan layar **Pilih Peran (S01)** tanpa memerlukan regis
 | **Leader**     | Beranda, Line, Input, Problem, Riwayat | Input & rekap produksi lini/shift, pantau 10 lini produksi, lapor problem mesin                                     | Menghapus tiket problem, mengatur maintenance mesin          |
 | **Teknisi**    | Beranda, Line, Problem, Riwayat        | Memantau antrean problem prioritas, mengubah status (`IN PROGRESS` -> `RESOLVED`), set mesin ke `MAINTENANCE` | Input data produksi harian                                   |
 | **Supervisor** | Beranda, Line, Problem, Riwayat        | Pemantauan penuh 10 lini, validasi status problem, hapus laporan problem, atur status maintenance mesin             | -                                                            |
-
----
-
-## Matriks Kriteria Uji
-
-| Kriteria Penerimaan                   | Target Data / Perilaku                                                                     | Lokasi Implementasi                                                                   |
-| ------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| **Kalkulasi Produksi S06**      | OK `850`, Reject `30` -> Total `880`, Reject Rate `3,41%`, Achievement `85,0%`   | `InputProductionScreen.kt`, `CalcCard.kt`, `ManufacturingMonitoringUnitTest.kt` |
-| **KPI Total Lini S02**          | `9.140 / 10.000` (`91,4%`), Line Normal: `6`, Line Bermasalah: `4`, Problem: `5` | `HomeScreen.kt`, `server/server.js:/api/dashboard`, `DECISIONS.md`              |
-| **Detail Line 02 S04**          | Total `820` OK, Status: `7` Running, `1` Stop, `1` Problem, `1` Maintenance      | `LineDetailScreen.kt`, `server/db.js`, `FakeRepository.kt`                      |
-| **Derived Status Mesin**        | Stop Produksi -> `STOP`, Reduced Speed/Minor -> `PROBLEM`, RESOLVED -> `RUNNING`     | `server/server.js`, `AppRepository.kt`                                            |
-| **Transisi Status Problem S09** | `OPEN` -> (Mulai Tangani) -> `IN PROGRESS` -> (Tandai Selesai) -> `RESOLVED`         | `ProblemDetailScreen.kt`, `ConfirmDialog.kt`, `server/server.js`                |
-| **CRUD Data Produksi**          | `CREATE (201)`, `READ`, `UPDATE (200)`, `DELETE (200)`                             | `server/server.js:/api/production`, `AppRepository.kt`, `test_server.js`        |
-| **Format Bahasa & Angka**       | Format Indonesia: `1.000` (ribuan), `91,4%` (desimal koma), tanpa emoji                | `util/Formatter.kt`, `res/values/strings.xml`                                     |
-
----

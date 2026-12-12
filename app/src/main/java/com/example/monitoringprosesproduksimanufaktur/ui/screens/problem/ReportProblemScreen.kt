@@ -1,5 +1,18 @@
 package com.example.monitoringprosesproduksimanufaktur.ui.screens.problem
 
+import android.Manifest
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.monitoringprosesproduksimanufaktur.util.ImageUtils
+import java.io.File
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -96,8 +109,10 @@ fun ReportProblemScreen(
     initialLineId: Int = 2,
     initialMachineId: Int = 3,
     onSubmitSuccess: () -> Unit = {},
-    onSubmitProblem: (lineId: Int, machineId: Int, category: ProblemCategory, description: String, impact: ProblemImpact) -> Unit = { _, _, _, _, _ -> }
+    onSubmitProblem: (lineId: Int, machineId: Int, category: ProblemCategory, description: String, impact: ProblemImpact) -> Unit = { _, _, _, _, _ -> },
+    viewModel: ReportProblemViewModel = viewModel()
 ) {
+    val context = LocalContext.current
     var showRoleMenu by remember { mutableStateOf(false) }
 
     val lines = FakeRepository.sampleLines
@@ -112,12 +127,55 @@ fun ReportProblemScreen(
     var descriptionText by remember { mutableStateOf("Sensor proximity pada conveyor jalur masuk tidak merespons deteksi part, motor penggerak mengalami trip otomatis.") }
     var selectedImpact by remember { mutableStateOf(ProblemImpact.STOP_PRODUCTION) }
 
-    var hasPhoto by remember { mutableStateOf(true) }
-    var isSending by remember { mutableStateOf(false) }
+    var compressedPhotoFile by remember { mutableStateOf<File?>(null) }
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+    val isSending by viewModel.isSending.collectAsState()
+    val errorMessage by viewModel.errorMessage.collectAsState()
+    val photoUploadFailed by viewModel.photoUploadFailed.collectAsState()
     var descriptionError by remember { mutableStateOf<String?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            compressedPhotoFile = ImageUtils.compressUriToFile(context, uri)
+            viewModel.clearError()
+        }
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        val uri = pendingCameraUri
+        if (success && uri != null) {
+            compressedPhotoFile = ImageUtils.compressUriToFile(context, uri)
+            viewModel.clearError()
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            val file = ImageUtils.createCameraImageFile(context)
+            val uri = ImageUtils.getUriForFile(context, file)
+            pendingCameraUri = uri
+            cameraLauncher.launch(uri)
+        } else {
+            coroutineScope.launch {
+                snackbarHostState.showSnackbar("Izin kamera diperlukan untuk mengambil foto bukti.")
+            }
+        }
+    }
+
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -455,9 +513,11 @@ fun ReportProblemScreen(
             }
 
             // Foto Bukti Kerusakan (Opsional)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = "Foto Bukti Kerusakan (Opsional)", fontSize = 11.sp, color = TextSecondary)
-                if (hasPhoto) {
+                val currentPhoto = compressedPhotoFile
+                if (currentPhoto != null && currentPhoto.exists()) {
+                    val sizeKb = (currentPhoto.length() / 1024).coerceAtLeast(1)
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
@@ -477,7 +537,7 @@ fun ReportProblemScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(60.dp)
+                                        .size(56.dp)
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(NeutralContainer),
                                     contentAlignment = Alignment.Center
@@ -485,13 +545,13 @@ fun ReportProblemScreen(
                                     Icon(
                                         imageVector = Icons.Outlined.Image,
                                         contentDescription = "Preview",
-                                        tint = TextSecondary,
+                                        tint = Primary,
                                         modifier = Modifier.size(28.dp)
                                     )
                                 }
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(text = "foto_conveyor_macet.jpg", fontSize = 12.sp, color = TextPrimary)
-                                    Text(text = "1,8 MB - Gambar berhasil dipilih", fontSize = 10.sp, color = TextSecondary)
+                                    Text(text = currentPhoto.name, fontSize = 12.sp, color = TextPrimary)
+                                    Text(text = "$sizeKb KB - Terkompresi & siap diunggah", fontSize = 10.sp, color = Primary)
                                 }
                             }
                             Icon(
@@ -500,36 +560,125 @@ fun ReportProblemScreen(
                                 tint = Error,
                                 modifier = Modifier
                                     .size(20.dp)
-                                    .clickable { hasPhoto = false }
+                                    .clickable {
+                                        compressedPhotoFile = null
+                                        viewModel.clearError()
+                                    }
                             )
                         }
                     }
                 } else {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(84.dp)
-                            .clickable { hasPhoto = true },
-                        shape = RoundedCornerShape(12.dp),
-                        color = Surface,
-                        border = BorderStroke(1.dp, Outline)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(84.dp)
+                                .clickable {
+                                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                                },
+                            shape = RoundedCornerShape(12.dp),
+                            color = Surface,
+                            border = BorderStroke(1.dp, Outline)
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Image,
-                                contentDescription = null,
-                                tint = TextSecondary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.PhotoCamera,
+                                    contentDescription = "Ambil Foto",
+                                    tint = Primary,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Ambil Foto",
+                                    fontSize = 11.sp,
+                                    color = Primary
+                                )
+                            }
+                        }
+
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(84.dp)
+                                .clickable {
+                                    galleryLauncher.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                },
+                            shape = RoundedCornerShape(12.dp),
+                            color = Surface,
+                            border = BorderStroke(1.dp, Outline)
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.PhotoLibrary,
+                                    contentDescription = "Pilih Galeri",
+                                    tint = TextSecondary,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Pilih Galeri",
+                                    fontSize = 11.sp,
+                                    color = TextSecondary
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (photoUploadFailed) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        color = ErrorContainer,
+                        border = BorderStroke(1.dp, Error)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
-                                text = "Ketuk untuk mengambil atau memilih foto bukti",
+                                text = "Upload foto gagal.",
                                 fontSize = 11.sp,
-                                color = TextSecondary
+                                color = Error
+                            )
+                            Text(
+                                text = "Kirim Tanpa Foto",
+                                fontSize = 11.sp,
+                                color = Primary,
+                                modifier = Modifier.clickable {
+                                    viewModel.reportProblem(
+                                        lineId = selectedLineId,
+                                        machineId = selectedMachineId,
+                                        category = selectedCategory,
+                                        description = descriptionText.trim(),
+                                        impact = selectedImpact,
+                                        reportedBy = userName,
+                                        photoFile = null,
+                                        skipPhotoOnFail = true,
+                                        onSuccess = {
+                                            coroutineScope.launch {
+                                                snackbarHostState.showSnackbar("Laporan problem berhasil dikirim dengan status OPEN")
+                                                onSubmitSuccess()
+                                            }
+                                        }
+                                    )
+                                }
                             )
                         }
                     }
@@ -546,21 +695,28 @@ fun ReportProblemScreen(
                         descriptionError = "Deskripsi minimal 10 karakter"
                         return@PrimaryButton
                     }
-                    isSending = true
-                    onSubmitProblem(
-                        selectedLineId,
-                        selectedMachineId,
-                        selectedCategory,
-                        descriptionText.trim(),
-                        selectedImpact
+                    viewModel.reportProblem(
+                        lineId = selectedLineId,
+                        machineId = selectedMachineId,
+                        category = selectedCategory,
+                        description = descriptionText.trim(),
+                        impact = selectedImpact,
+                        reportedBy = userName,
+                        photoFile = compressedPhotoFile,
+                        onSuccess = {
+                            onSubmitProblem(
+                                selectedLineId,
+                                selectedMachineId,
+                                selectedCategory,
+                                descriptionText.trim(),
+                                selectedImpact
+                            )
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar("Laporan problem berhasil dikirim dengan status OPEN")
+                                onSubmitSuccess()
+                            }
+                        }
                     )
-                    coroutineScope.launch {
-                        kotlinx.coroutines.delay(500)
-                        isSending = false
-                        snackbarHostState.showSnackbar("Laporan problem berhasil dikirim dengan status OPEN")
-                        kotlinx.coroutines.delay(300)
-                        onSubmitSuccess()
-                    }
                 },
                 isLoading = isSending,
                 icon = Icons.Outlined.Send,

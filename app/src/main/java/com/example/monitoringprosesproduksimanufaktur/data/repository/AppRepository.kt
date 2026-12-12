@@ -347,24 +347,7 @@ object AppRepository {
                 Result.failure(Exception(res.message ?: "Gagal melaporkan problem"))
             }
         } catch (e: Exception) {
-            // Optimistic offline insert
-            val newCode = "P${String.format("%03d", _problems.value.size + 1)}"
-            val offlineProb = ProblemData(
-                id = newCode,
-                lineId = lineId,
-                lineName = "Line ${String.format("%02d", lineId)}",
-                machineId = machineId,
-                machineName = "Machine ${String.format("%02d", machineId)}",
-                category = category,
-                description = description,
-                impact = impact,
-                reportedBy = reportedBy,
-                reportedAt = "Baru Saja",
-                status = ProblemStatus.OPEN,
-                photoUrl = photoUrl
-            )
-            _problems.value = listOf(offlineProb) + _problems.value
-            Result.success(offlineProb)
+            Result.failure(Exception("Gagal menyimpan ke server: ${e.localizedMessage ?: "Periksa koneksi ke server"}", e))
         }
     }
 
