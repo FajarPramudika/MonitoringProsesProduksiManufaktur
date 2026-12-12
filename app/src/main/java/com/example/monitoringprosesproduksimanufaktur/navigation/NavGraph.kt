@@ -261,18 +261,6 @@ fun AppNavGraph(
                 userName = currentUserName,
                 initialLineId = lineId,
                 initialMachineId = machineId,
-                onSubmitProblem = { lId, mId, cat, desc, imp ->
-                    coroutineScope.launch {
-                        AppRepository.submitProblem(
-                            lineId = lId,
-                            machineId = mId,
-                            category = cat,
-                            description = desc,
-                            impact = imp,
-                            reportedBy = currentUserName
-                        )
-                    }
-                },
                 onBack = { navController.popBackStack() },
                 onNavigate = { route ->
                     navController.navigate(route) {
