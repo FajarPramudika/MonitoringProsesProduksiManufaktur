@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import java.io.File
 
 class ReportProblemViewModel(
@@ -18,6 +19,8 @@ class ReportProblemViewModel(
 ) : ViewModel() {
 
     val lines: StateFlow<List<LineData>> = repository.lines
+    val lineMachines = repository.lineMachines
+    val loadedMachineLines = repository.loadedMachineLines
 
     private val _isSending = MutableStateFlow(false)
     val isSending: StateFlow<Boolean> = _isSending.asStateFlow()
@@ -27,6 +30,28 @@ class ReportProblemViewModel(
 
     private val _photoUploadFailed = MutableStateFlow(false)
     val photoUploadFailed: StateFlow<Boolean> = _photoUploadFailed.asStateFlow()
+
+    private var cachedPhotoFile: File? = null
+    private var cachedPhotoUrl: String? = null
+    private var machineLoadJob: Job? = null
+    private val _loadingMachineLineId = MutableStateFlow<Int?>(null)
+    val loadingMachineLineId: StateFlow<Int?> = _loadingMachineLineId.asStateFlow()
+
+    private val _machineLoadError = MutableStateFlow<String?>(null)
+    val machineLoadError: StateFlow<String?> = _machineLoadError.asStateFlow()
+
+    fun loadMachines(lineId: Int) {
+        machineLoadJob?.cancel()
+        machineLoadJob = viewModelScope.launch {
+            _loadingMachineLineId.value = lineId
+            _machineLoadError.value = null
+            val result = repository.refreshLineMachines(lineId)
+            if (result.isFailure && lineId !in repository.loadedMachineLines.value) {
+                _machineLoadError.value = result.exceptionOrNull()?.message ?: "Gagal memuat daftar mesin."
+            }
+            if (_loadingMachineLineId.value == lineId) _loadingMachineLineId.value = null
+        }
+    }
 
     fun clearError() {
         _errorMessage.value = null
@@ -42,7 +67,7 @@ class ReportProblemViewModel(
         reportedBy: String,
         photoFile: File? = null,
         skipPhotoOnFail: Boolean = false,
-        onSuccess: () -> Unit
+        onSuccess: (ProblemData) -> Unit
     ) {
         viewModelScope.launch {
             _isSending.value = true
@@ -51,12 +76,20 @@ class ReportProblemViewModel(
 
             var photoUrl: String? = null
             if (photoFile != null && photoFile.exists() && !skipPhotoOnFail) {
-                photoUrl = repository.uploadPhoto(photoFile)
-                if (photoUrl == null) {
-                    _isSending.value = false
-                    _photoUploadFailed.value = true
-                    _errorMessage.value = "Gagal mengunggah foto bukti. Coba lagi atau kirim tanpa foto."
-                    return@launch
+                if (photoFile == cachedPhotoFile && cachedPhotoUrl != null) {
+                    photoUrl = cachedPhotoUrl
+                } else {
+                    val uploadResult = repository.uploadPhoto(photoFile)
+                    if (uploadResult.isFailure) {
+                        _isSending.value = false
+                        _photoUploadFailed.value = true
+                        _errorMessage.value = uploadResult.exceptionOrNull()?.message
+                            ?: "Gagal mengunggah foto bukti. Coba lagi atau kirim tanpa foto."
+                        return@launch
+                    }
+                    photoUrl = uploadResult.getOrThrow()
+                    cachedPhotoFile = photoFile
+                    cachedPhotoUrl = photoUrl
                 }
             }
             val res = repository.submitProblem(
@@ -70,7 +103,9 @@ class ReportProblemViewModel(
             )
             _isSending.value = false
             if (res.isSuccess) {
-                onSuccess()
+                cachedPhotoFile = null
+                cachedPhotoUrl = null
+                onSuccess(res.getOrThrow())
             } else {
                 _errorMessage.value = res.exceptionOrNull()?.message ?: "Gagal mengirim laporan problem"
             }

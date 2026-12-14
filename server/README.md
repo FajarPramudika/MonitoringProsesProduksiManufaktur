@@ -21,6 +21,18 @@ Backend REST API mandiri berbasis **Node.js + Express + SQLite (node:sqlite)** u
    - Akses dari Android Emulator: `http://10.0.2.2:3000/api/`
    - Akses dari Perangkat Fisik (HP): `http://<IP_KOMPUTER_ANDA>:3000/api/`
 
+### Setup akun Admin pertama
+
+Jalankan sekali dari folder `server`, lalu masukkan username, nama, dan kata sandi awal saat diminta:
+
+```bash
+node server.js --setup-admin
+```
+
+Setelah itu jalankan `npm start`, login sebagai Admin di aplikasi, lalu buat masing-masing satu akun Operator, Leader, Teknisi, dan Supervisor melalui menu **Kelola Akun**. Kata sandi disimpan sebagai hash; sesi API berlaku hingga logout atau server dimulai ulang.
+
+Database dimigrasikan otomatis saat server mulai. Migrasi mempertahankan nama pelapor/pengubah lama di kolom legacy dan menambahkan relasi foreign key untuk akun yang cocok.
+
 ---
 
 ## 📊 Data Awal (Seed PRD Sesuai Soal)
@@ -43,6 +55,11 @@ Backend REST API mandiri berbasis **Node.js + Express + SQLite (node:sqlite)** u
 
 | Method | Endpoint | Keterangan | Parameter / Body |
 |---|---|---|---|
+| `POST` | `/api/auth/login` | Login dan menerbitkan token Bearer | `username`, `password` |
+| `POST` | `/api/auth/logout` | Mengakhiri sesi aktif | Header `Authorization: Bearer <token>` |
+| `GET` | `/api/users` | Daftar akun (Admin) | Header token |
+| `POST` | `/api/users` | Membuat akun role (Admin; satu akun per role non-Admin) | `username`, `display_name`, `password`, `role` |
+| `GET` | `/api/audit-logs` | Audit request/response API (Admin) | `?limit`, `?offset`, `?user_id`, `?response_status`, `?from_date`, `?to_date` |
 | `GET` | `/api/dashboard` | 8 Ringkasan utama, data 10 line, dan daftar problem aktif | `?date=YYYY-MM-DD` |
 | `GET` | `/api/lines` | Data 10 line (Target, Aktual, Gap, Achievement, Status) | `?date`, `?shift` |
 | `GET` | `/api/lines/:id/machines` | Daftar 10 mesin dan ringkasan status operasional | `?date` |
@@ -54,10 +71,16 @@ Backend REST API mandiri berbasis **Node.js + Express + SQLite (node:sqlite)** u
 | `GET` | `/api/problems/:id` | Detail single problem mesin | - |
 | `POST` | `/api/problems` | Lapor kerusakan mesin baru (Status awal OPEN) | `line_id`, `machine_id`, `problem_category`, `description`, `impact`, `reported_by`, `photo_url` |
 | `PUT` | `/api/problems/:id` | Ubah status penanganan (`OPEN`, `IN PROGRESS`, `RESOLVED`) | `problem_status`, `updated_by` |
+| `PATCH` | `/api/problems/:id/resolve` | Teknisi mengajukan perbaikan untuk persetujuan Supervisor | Header token Teknisi |
+| `PATCH` | `/api/problems/:id/approve` | Supervisor menyetujui/menolak perbaikan | `action` (`APPROVE`/`REJECT`), `approval_note` |
 | `DELETE` | `/api/problems/:id` | Hapus tiket problem mesin (Supervisor) | - |
 | `POST` | `/api/uploads` | Upload foto bukti kerusakan mesin (multipart/form-data) | File `photo` |
 | `PUT` | `/api/machines/:id/status` | Atur status mesin langsung | `status` (`RUNNING`/`STOP`/`PROBLEM`/`MAINTENANCE`) |
 | `POST` | `/api/reset` | Reset database kembali ke seed awal | - |
+
+### Audit request dan response
+
+Setiap request API dicatat pada tabel `request_audit_logs` dengan ID request, akun dan role, method, path, query, body request, status HTTP, body response, durasi, alamat klien, dan waktu. Endpoint audit hanya dapat diakses Admin dan mendukung pagination serta filter akun, status HTTP, dan tanggal. Nilai password, token, authorization, cookie, API key, dan credential disamarkan sebelum disimpan. Log mulai terkumpul setelah server dijalankan dengan versi ini; request lama tidak dibuat ulang.
 
 ---
 

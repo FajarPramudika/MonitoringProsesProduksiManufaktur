@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Engineering
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.SupervisorAccount
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -41,6 +42,7 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextPrimary
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextSecondary
 
 fun getRoleIcon(role: Role): ImageVector = when (role) {
+    Role.ADMIN -> Icons.Outlined.AdminPanelSettings
     Role.OPERATOR -> Icons.Outlined.Person
     Role.LEADER -> Icons.Outlined.Groups
     Role.TECHNICIAN -> Icons.Outlined.Engineering

@@ -10,8 +10,10 @@ import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.monitoringprosesproduksimanufaktur.util.ImageUtils
+import coil.compose.AsyncImage
 import java.io.File
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -48,7 +50,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -68,7 +69,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.ProblemCategory
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.ProblemImpact
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.ProblemStatus
@@ -76,6 +76,7 @@ import com.example.monitoringprosesproduksimanufaktur.domain.enums.Role
 import com.example.monitoringprosesproduksimanufaktur.ui.components.AppTopBar
 import com.example.monitoringprosesproduksimanufaktur.ui.components.BottomNav
 import com.example.monitoringprosesproduksimanufaktur.ui.components.FormDropdown
+import com.example.monitoringprosesproduksimanufaktur.ui.components.mesTextFieldColors
 import com.example.monitoringprosesproduksimanufaktur.ui.components.NavItem
 import com.example.monitoringprosesproduksimanufaktur.ui.components.PrimaryButton
 import com.example.monitoringprosesproduksimanufaktur.ui.components.StatusBadge
@@ -109,22 +110,37 @@ fun ReportProblemScreen(
     initialLineId: Int = 2,
     initialMachineId: Int = 3,
     onSubmitSuccess: () -> Unit = {},
-    onSubmitProblem: (lineId: Int, machineId: Int, category: ProblemCategory, description: String, impact: ProblemImpact) -> Unit = { _, _, _, _, _ -> },
     viewModel: ReportProblemViewModel = viewModel()
 ) {
     val context = LocalContext.current
     var showRoleMenu by remember { mutableStateOf(false) }
 
-    val lines = FakeRepository.sampleLines
-    var selectedLineId by remember { mutableIntStateOf(initialLineId) }
-    val selectedLine = lines.find { it.id == selectedLineId } ?: lines.first()
+    val lines by viewModel.lines.collectAsState()
+    val lineMachines by viewModel.lineMachines.collectAsState()
+    val loadedMachineLines by viewModel.loadedMachineLines.collectAsState()
+    val loadingMachineLineId by viewModel.loadingMachineLineId.collectAsState()
+    val machineLoadError by viewModel.machineLoadError.collectAsState()
+    var selectedLineId by remember(initialLineId) { mutableIntStateOf(initialLineId) }
+    val selectedLine = lines.find { it.id == selectedLineId } ?: lines.firstOrNull()
+    val machines = lineMachines[selectedLineId].orEmpty()
+    var selectedMachineId by remember(initialLineId, initialMachineId) { mutableIntStateOf(initialMachineId) }
+    val selectedMachine = machines.find { it.id == selectedMachineId }
+    val machineListReady = selectedLineId in loadedMachineLines && selectedMachine != null && selectedMachine.lineId == selectedLineId
 
-    val machines = FakeRepository.sampleLine02Machines
-    var selectedMachineId by remember { mutableIntStateOf(initialMachineId) }
-    val selectedMachine = machines.find { it.id == selectedMachineId } ?: machines.first()
+    LaunchedEffect(lines) {
+        if (lines.isNotEmpty() && lines.none { it.id == selectedLineId }) {
+            selectedLineId = lines.first().id
+        }
+    }
+    LaunchedEffect(selectedLineId) { viewModel.loadMachines(selectedLineId) }
+    LaunchedEffect(selectedLineId, machines) {
+        if (machines.none { it.id == selectedMachineId }) {
+            selectedMachineId = machines.firstOrNull()?.id ?: -1
+        }
+    }
 
     var selectedCategory by remember { mutableStateOf(ProblemCategory.SENSOR) }
-    var descriptionText by remember { mutableStateOf("Sensor proximity pada conveyor jalur masuk tidak merespons deteksi part, motor penggerak mengalami trip otomatis.") }
+    var descriptionText by remember { mutableStateOf("") }
     var selectedImpact by remember { mutableStateOf(ProblemImpact.STOP_PRODUCTION) }
 
     var compressedPhotoFile by remember { mutableStateOf<File?>(null) }
@@ -242,8 +258,11 @@ fun ReportProblemScreen(
                 label = "Line Produksi *",
                 items = lines,
                 selectedItem = selectedLine,
-                onItemSelected = { selectedLineId = it.id },
-                itemLabel = { "${it.lineName} (Machining & Assembly)" },
+                onItemSelected = {
+                    selectedLineId = it.id
+                    selectedMachineId = -1
+                },
+                itemLabel = { it.lineName },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -253,65 +272,39 @@ fun ReportProblemScreen(
                 items = machines,
                 selectedItem = selectedMachine,
                 onItemSelected = { selectedMachineId = it.id },
-                itemLabel = { "${it.machineName} (Conveyor Feeder)" },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Row: Tanggal & Waktu Kejadian
-            Row(
+                itemLabel = { "${it.machineCode} · ${it.machineName}" },
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Card(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = CardDefaults.cardColors(containerColor = Surface),
-                    border = BorderStroke(1.dp, Outline)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(text = "Tanggal *", fontSize = 11.sp, color = TextSecondary)
-                            Text(text = "24/11/2026", fontSize = 13.sp, color = TextPrimary)
-                        }
-                        Icon(
-                            imageVector = Icons.Outlined.CalendarToday,
-                            contentDescription = null,
-                            tint = TextSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
+                enabled = machineListReady || machines.isNotEmpty()
+            )
+            if (!machineListReady) {
+                Text(
+                    text = when {
+                        loadingMachineLineId == selectedLineId -> "Memuat daftar mesin untuk ${selectedLine?.lineName ?: "line ini"}…"
+                        machineLoadError != null -> machineLoadError!!
+                        else -> "Pilih line dan tunggu daftar mesin dimuat sebelum mengirim laporan."
+                    },
+                    fontSize = 12.sp,
+                    color = if (machineLoadError != null) Error else TextSecondary
+                )
+            }
 
-                Card(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = CardDefaults.cardColors(containerColor = Surface),
-                    border = BorderStroke(1.dp, Outline)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                color = InfoContainer,
+                border = BorderStroke(1.dp, Info)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(text = "Waktu Kejadian *", fontSize = 11.sp, color = TextSecondary)
-                            Text(text = "10:15 WIB (Now)", fontSize = 13.sp, color = TextPrimary)
-                        }
-                        Icon(
-                            imageVector = Icons.Outlined.Schedule,
-                            contentDescription = null,
-                            tint = TextSecondary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                    Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Info, modifier = Modifier.size(17.dp))
+                    Text(
+                        "Tanggal dan waktu laporan dicatat otomatis oleh server saat laporan dikirim.",
+                        color = TextSecondary,
+                        fontSize = 11.sp
+                    )
                 }
             }
 
@@ -370,18 +363,16 @@ fun ReportProblemScreen(
                         .fillMaxWidth()
                         .height(96.dp),
                     shape = RoundedCornerShape(8.dp),
+                    minLines = 3,
+                    maxLines = 5,
+                    placeholder = { Text("Jelaskan gejala, lokasi, dan indikasi kerusakan…") },
                     isError = descriptionError != null,
                     supportingText = {
                         descriptionError?.let {
                             Text(text = it, fontSize = 11.sp, color = Error)
                         }
                     },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Surface,
-                        unfocusedContainerColor = Surface,
-                        focusedBorderColor = Primary,
-                        unfocusedBorderColor = Outline
-                    )
+                    colors = mesTextFieldColors()
                 )
             }
 
@@ -542,11 +533,11 @@ fun ReportProblemScreen(
                                         .background(NeutralContainer),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Image,
-                                        contentDescription = "Preview",
-                                        tint = Primary,
-                                        modifier = Modifier.size(28.dp)
+                                    AsyncImage(
+                                        model = currentPhoto,
+                                        contentDescription = "Pratinjau foto bukti",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
                                     )
                                 }
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -671,9 +662,11 @@ fun ReportProblemScreen(
                                         reportedBy = userName,
                                         photoFile = null,
                                         skipPhotoOnFail = true,
-                                        onSuccess = {
+                                        onSuccess = { createdProblem ->
                                             coroutineScope.launch {
-                                                snackbarHostState.showSnackbar("Laporan problem berhasil dikirim dengan status OPEN")
+                                                snackbarHostState.showSnackbar(
+                                                    "${createdProblem.id} tersimpan dengan status ${createdProblem.status.displayName}; foto tidak disertakan."
+                                                )
                                                 onSubmitSuccess()
                                             }
                                         }
@@ -690,6 +683,7 @@ fun ReportProblemScreen(
             // Submit Button
             PrimaryButton(
                 text = if (isSending) "Mengirim Laporan..." else "Kirim Laporan Problem",
+                enabled = machineListReady && selectedLine != null && !isSending,
                 onClick = {
                     if (descriptionText.trim().length < 10) {
                         descriptionError = "Deskripsi minimal 10 karakter"
@@ -703,16 +697,12 @@ fun ReportProblemScreen(
                         impact = selectedImpact,
                         reportedBy = userName,
                         photoFile = compressedPhotoFile,
-                        onSuccess = {
-                            onSubmitProblem(
-                                selectedLineId,
-                                selectedMachineId,
-                                selectedCategory,
-                                descriptionText.trim(),
-                                selectedImpact
-                            )
+                        onSuccess = { createdProblem ->
                             coroutineScope.launch {
-                                snackbarHostState.showSnackbar("Laporan problem berhasil dikirim dengan status OPEN")
+                                val photoMessage = if (createdProblem.photoUrl.isNullOrBlank()) "; tanpa foto bukti" else "; foto bukti tersimpan"
+                                snackbarHostState.showSnackbar(
+                                    "${createdProblem.id} tersimpan dengan status ${createdProblem.status.displayName}$photoMessage."
+                                )
                                 onSubmitSuccess()
                             }
                         }

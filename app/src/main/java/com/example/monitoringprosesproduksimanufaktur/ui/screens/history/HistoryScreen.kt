@@ -54,6 +54,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository
+import com.example.monitoringprosesproduksimanufaktur.data.repo.LineData
 import com.example.monitoringprosesproduksimanufaktur.data.repo.ProblemData
 import com.example.monitoringprosesproduksimanufaktur.data.repo.ProductionRecordData
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.LineStatus
@@ -79,6 +80,19 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextSecondary
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.Warning
 import com.example.monitoringprosesproduksimanufaktur.util.Formatter
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+private fun isWithinHistoryPeriod(dateValue: String?, period: String?): Boolean {
+    if (period == null) return true
+    val date = runCatching { LocalDate.parse(dateValue?.take(10)) }.getOrNull() ?: return false
+    val today = LocalDate.now()
+    return when (period) {
+        "Hari Ini" -> date == today
+        "7 Hari Terakhir" -> !date.isBefore(today.minusDays(6)) && !date.isAfter(today)
+        "30 Hari Terakhir" -> !date.isBefore(today.minusDays(29)) && !date.isAfter(today)
+        else -> true
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,14 +104,25 @@ fun HistoryScreen(
     modifier: Modifier = Modifier,
     initialTab: Int = if (role == Role.TECHNICIAN) 1 else 0, // 0: Produksi, 1: Problem
     records: List<ProductionRecordData> = FakeRepository.sampleProductionRecords,
-    problems: List<ProblemData> = FakeRepository.sampleProblems
+    problems: List<ProblemData> = FakeRepository.sampleProblems,
+    lines: List<LineData> = FakeRepository.sampleLines
 ) {
     var showRoleMenu by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(initialTab) }
     var showFilterSheet by remember { mutableStateOf(false) }
+    var selectedPeriod by remember { mutableStateOf<String?>(null) }
+    var selectedLineId by remember { mutableStateOf<Int?>(null) }
 
     var currentPage by remember { mutableIntStateOf(1) }
-    val totalPages = 5
+    val pageSize = 10
+    val filteredRecords = records.filter { record ->
+        (selectedLineId == null || record.lineId == selectedLineId) && isWithinHistoryPeriod(record.productionDate, selectedPeriod)
+    }
+    val filteredProblems = problems.filter { problem ->
+        (selectedLineId == null || problem.lineId == selectedLineId) && isWithinHistoryPeriod(problem.reportedDate, selectedPeriod)
+    }
+    val totalPages = ((filteredRecords.size + pageSize - 1) / pageSize).coerceAtLeast(1)
+    val pageRecords = filteredRecords.drop((currentPage - 1) * pageSize).take(pageSize)
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -141,7 +166,7 @@ fun HistoryScreen(
                         Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .clickable { selectedTab = 0 }
+                                .clickable { selectedTab = 0; currentPage = 1 }
                                 .padding(top = 14.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -164,7 +189,7 @@ fun HistoryScreen(
                         Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .clickable { selectedTab = 1 }
+                                .clickable { selectedTab = 1; currentPage = 1 }
                                 .padding(top = 14.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -230,9 +255,12 @@ fun HistoryScreen(
 
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = Surface,
+                            color = if (selectedPeriod != null) PrimaryContainer else Surface,
                             border = BorderStroke(1.dp, Outline),
-                            modifier = Modifier.height(32.dp)
+                            modifier = Modifier.height(32.dp).clickable {
+                                selectedPeriod = null
+                                currentPage = 1
+                            }
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp),
@@ -240,14 +268,14 @@ fun HistoryScreen(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = "7 Hari Terakhir",
+                                    text = selectedPeriod ?: "Semua Waktu",
                                     fontSize = 11.sp,
-                                    color = TextPrimary
+                                    color = if (selectedPeriod != null) Primary else TextPrimary
                                 )
                                 Icon(
                                     imageVector = Icons.Outlined.Close,
                                     contentDescription = null,
-                                    tint = TextSecondary,
+                                    tint = if (selectedPeriod != null) Primary else TextSecondary,
                                     modifier = Modifier.size(14.dp)
                                 )
                             }
@@ -255,9 +283,12 @@ fun HistoryScreen(
 
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = Surface,
+                            color = if (selectedLineId != null) PrimaryContainer else Surface,
                             border = BorderStroke(1.dp, Outline),
-                            modifier = Modifier.height(32.dp)
+                            modifier = Modifier.height(32.dp).clickable {
+                                selectedLineId = null
+                                currentPage = 1
+                            }
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp),
@@ -265,9 +296,9 @@ fun HistoryScreen(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = "Semua Line",
+                                    text = lines.firstOrNull { it.id == selectedLineId }?.lineName ?: "Semua Line",
                                     fontSize = 11.sp,
-                                    color = TextSecondary
+                                    color = if (selectedLineId != null) Primary else TextSecondary
                                 )
                                 Icon(
                                     imageVector = Icons.Outlined.ArrowDropDown,
@@ -293,7 +324,17 @@ fun HistoryScreen(
                 ) {
                     item { Spacer(modifier = Modifier.height(4.dp)) }
 
-                    items(records, key = { it.id }) { record ->
+                    if (pageRecords.isEmpty()) {
+                        item {
+                            EmptyState(
+                                title = "Belum Ada Riwayat Produksi",
+                                subtitle = "Data akan muncul sesuai filter yang dipilih.",
+                                modifier = Modifier.fillMaxWidth().height(220.dp)
+                            )
+                        }
+                    }
+
+                    items(pageRecords, key = { it.id }) { record ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
@@ -462,7 +503,17 @@ fun HistoryScreen(
                 ) {
                     item { Spacer(modifier = Modifier.height(4.dp)) }
 
-                    items(problems, key = { it.id }) { problem ->
+                    if (filteredProblems.isEmpty()) {
+                        item {
+                            EmptyState(
+                                title = "Belum Ada Riwayat Problem",
+                                subtitle = "Tidak ada laporan pada rentang waktu dan line yang dipilih.",
+                                modifier = Modifier.fillMaxWidth().height(220.dp)
+                            )
+                        }
+                    }
+
+                    items(filteredProblems, key = { it.id }) { problem ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
@@ -557,23 +608,60 @@ fun HistoryScreen(
                     color = TextPrimary
                 )
                 Text(text = "Rentang Waktu", fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf("Hari Ini", "7 Hari Terakhir", "30 Hari Terakhir").forEach { period ->
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = if (period == "7 Hari Terakhir") PrimaryContainer else Surface,
-                            border = BorderStroke(1.dp, if (period == "7 Hari Terakhir") Primary else Outline),
-                            modifier = Modifier.height(32.dp)
-                        ) {
-                            Text(
-                                text = period,
-                                fontSize = 11.sp,
-                                color = if (period == "7 Hari Terakhir") Primary else TextSecondary,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            )
+                val periodOptions = listOf<String?>(null, "Hari Ini", "7 Hari Terakhir", "30 Hari Terakhir")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    periodOptions.chunked(2).forEach { periodRow ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            periodRow.forEach { period ->
+                                val selected = selectedPeriod == period
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (selected) PrimaryContainer else Surface,
+                                    border = BorderStroke(1.dp, if (selected) Primary else Outline),
+                                    modifier = Modifier.weight(1f).height(38.dp).clickable {
+                                        selectedPeriod = period
+                                        currentPage = 1
+                                    }
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = period ?: "Semua Waktu",
+                                            fontSize = 11.sp,
+                                            color = if (selected) Primary else TextSecondary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text(text = "Line Produksi", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                val lineOptions = listOf<Pair<Int?, String>>(null to "Semua Line") + lines.map { it.id to it.lineName }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    lineOptions.chunked(3).forEach { lineRow ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            lineRow.forEach { (lineId, label) ->
+                                val selected = selectedLineId == lineId
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (selected) PrimaryContainer else Surface,
+                                    border = BorderStroke(1.dp, if (selected) Primary else Outline),
+                                    modifier = Modifier.weight(1f).height(38.dp).clickable {
+                                        selectedLineId = lineId
+                                        currentPage = 1
+                                    }
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = label,
+                                            fontSize = 11.sp,
+                                            color = if (selected) Primary else TextSecondary
+                                        )
+                                    }
+                                }
+                            }
+                            repeat(3 - lineRow.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }

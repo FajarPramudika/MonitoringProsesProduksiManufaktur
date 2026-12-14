@@ -39,13 +39,13 @@ fun getMachineStatusUi(status: MachineStatus): StatusUiInfo = when (status) {
         color = Error,
         containerColor = ErrorContainer,
         icon = Icons.Outlined.StopCircle,
-        label = "STOP"
+        label = "CRITICAL"
     )
     MachineStatus.PROBLEM -> StatusUiInfo(
         color = Warning,
         containerColor = WarningContainer,
         icon = Icons.Outlined.Warning,
-        label = "PROBLEM"
+        label = "WARNING"
     )
     MachineStatus.MAINTENANCE -> StatusUiInfo(
         color = Neutral,
@@ -88,6 +88,18 @@ fun getProblemStatusUi(status: ProblemStatus): StatusUiInfo = when (status) {
         containerColor = WarningContainer,
         icon = Icons.Outlined.Schedule,
         label = "IN PROGRESS"
+    )
+    ProblemStatus.PENDING_APPROVAL -> StatusUiInfo(
+        color = Warning, containerColor = WarningContainer,
+        icon = Icons.Outlined.Pending, label = "PENDING APPROVAL"
+    )
+    ProblemStatus.CLOSED -> StatusUiInfo(
+        color = Success, containerColor = SuccessContainer,
+        icon = Icons.Outlined.TaskAlt, label = "CLOSED"
+    )
+    ProblemStatus.REJECTED -> StatusUiInfo(
+        color = Error, containerColor = ErrorContainer,
+        icon = Icons.Outlined.Block, label = "REJECTED"
     )
     ProblemStatus.RESOLVED -> StatusUiInfo(
         color = Success,

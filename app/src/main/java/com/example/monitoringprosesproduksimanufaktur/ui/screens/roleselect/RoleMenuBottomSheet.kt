@@ -45,6 +45,7 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextPrimary
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextSecondary
 
 fun getRolePermissionsSummary(role: Role): List<String> = when (role) {
+    Role.ADMIN -> listOf("Mengelola akun pengguna", "Akses dashboard dan monitoring", "Melihat dan mengelola laporan masalah", "Input dan rekap data produksi")
     Role.OPERATOR -> listOf(
         "Input produksi mesin atau seluruh lini",
         "Melaporkan problem mesin (dengan foto)",
@@ -59,12 +60,13 @@ fun getRolePermissionsSummary(role: Role): List<String> = when (role) {
     )
     Role.TECHNICIAN -> listOf(
         "Melihat daftar problem aktif secara prioritas",
-        "Memperbarui status penanganan problem",
+        "Mengajukan hasil perbaikan untuk persetujuan Supervisor",
         "Mengubah status operasional mesin ke Maintenance",
         "Melihat riwayat penanganan problem"
     )
     Role.SUPERVISOR -> listOf(
         "Akses monitoring penuh seluruh 10 lini",
+        "Menyetujui atau menolak hasil perbaikan Teknisi",
         "Rekapitulasi produksi dan filter riwayat",
         "Manajemen penuh laporan problem (termasuk hapus)",
         "Ubah status operasional dan maintenance mesin"
@@ -160,7 +162,7 @@ fun RoleMenuBottomSheet(
             Spacer(modifier = Modifier.height(8.dp))
 
             PrimaryButton(
-                text = "Ganti Peran",
+                text = "Logout",
                 onClick = onSwitchRoleClick,
                 icon = Icons.Outlined.SwitchAccount
             )

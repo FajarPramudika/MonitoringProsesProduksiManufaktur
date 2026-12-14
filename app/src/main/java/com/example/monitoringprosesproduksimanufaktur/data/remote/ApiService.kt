@@ -6,6 +6,41 @@ import retrofit2.http.*
 
 interface ApiService {
 
+    @GET("health")
+    suspend fun getHealth(): ApiResponse<Map<String, String>>
+
+    @POST("auth/login")
+    suspend fun login(@Body body: Map<String, String>): ApiResponse<LoginPayload>
+
+    @POST("auth/logout")
+    suspend fun logout(@Header("Authorization") authorization: String): ApiResponse<Map<String, Any>>
+
+    @GET("users")
+    suspend fun getUsers(): ApiResponse<List<UserAccount>>
+
+    @GET("audit-logs")
+    suspend fun getAuditLogs(
+        @Query("limit") limit: Int = 50,
+        @Query("offset") offset: Int = 0,
+        @Query("user_id") userId: Int? = null,
+        @Query("response_status") responseStatus: Int? = null
+    ): ApiResponse<AuditLogsPage>
+
+    @POST("users")
+    suspend fun createUser(@Body body: Map<String, String>): ApiResponse<UserAccount>
+
+    @PUT("users/{id}")
+    suspend fun updateUser(@Path("id") id: Int, @Body body: Map<String, @JvmSuppressWildcards Any?>): ApiResponse<Map<String, Any>>
+
+    @PATCH("problems/{id}/resolve")
+    suspend fun resolveProblem(@Path("id") problemId: String): ApiResponse<MachineProblem>
+
+    @PATCH("problems/{id}/approve")
+    suspend fun approveProblem(
+        @Path("id") problemId: String,
+        @Body body: Map<String, String>
+    ): ApiResponse<MachineProblem>
+
     @GET("dashboard")
     suspend fun getDashboard(
         @Query("date") date: String? = null

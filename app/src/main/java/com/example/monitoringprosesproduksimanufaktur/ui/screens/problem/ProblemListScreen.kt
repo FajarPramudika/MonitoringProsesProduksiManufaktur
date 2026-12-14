@@ -49,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository
+import com.example.monitoringprosesproduksimanufaktur.data.repo.LineData
 import com.example.monitoringprosesproduksimanufaktur.data.repo.ProblemData
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.ProblemStatus
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.Role
@@ -79,16 +80,19 @@ fun ProblemListScreen(
     onLaporClick: () -> Unit,
     onSwitchRoleRequested: () -> Unit,
     modifier: Modifier = Modifier,
-    problems: List<ProblemData> = FakeRepository.sampleProblems
+    problems: List<ProblemData> = FakeRepository.sampleProblems,
+    lines: List<LineData> = FakeRepository.sampleLines
 ) {
     var showRoleMenu by remember { mutableStateOf(false) }
     var showFilterSheet by remember { mutableStateOf(false) }
     var selectedStatusFilter by remember { mutableStateOf<ProblemStatus?>(null) }
-    var selectedLineFilter by remember { mutableStateOf<String?>("Line 02") }
+    val statusChoices: List<ProblemStatus?> = listOf(null) + ProblemStatus.values().toList()
+    var selectedLineFilter by remember { mutableStateOf<Int?>(null) }
+    val activeFilterCount = (if (selectedLineFilter != null) 1 else 0) + (if (selectedStatusFilter != null) 1 else 0)
 
     val filteredProblems = problems.filter { problem ->
         val matchStatus = selectedStatusFilter == null || problem.status == selectedStatusFilter
-        val matchLine = selectedLineFilter == null || problem.lineName == selectedLineFilter
+        val matchLine = selectedLineFilter == null || problem.lineId == selectedLineFilter
         matchStatus && matchLine
     }
 
@@ -108,7 +112,7 @@ fun ProblemListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            if (role in setOf(Role.OPERATOR, Role.LEADER, Role.ADMIN)) FloatingActionButton(
                 onClick = onLaporClick,
                 containerColor = Primary,
                 contentColor = Surface,
@@ -166,19 +170,21 @@ fun ProblemListScreen(
                                     color = Primary,
                                     fontWeight = FontWeight.Medium
                                 )
-                                Box(
-                                    modifier = Modifier
-                                        .size(16.dp)
-                                        .clip(CircleShape)
-                                        .background(Primary),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = "${if (selectedLineFilter != null) 1 else 0 + if (selectedStatusFilter != null) 1 else 0}",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Surface
-                                    )
+                                if (activeFilterCount > 0) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .clip(CircleShape)
+                                            .background(Primary),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = activeFilterCount.toString(),
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Surface
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -191,12 +197,8 @@ fun ProblemListScreen(
                             modifier = Modifier
                                 .height(32.dp)
                                 .clickable {
-                                    selectedStatusFilter = when (selectedStatusFilter) {
-                                        null -> ProblemStatus.OPEN
-                                        ProblemStatus.OPEN -> ProblemStatus.IN_PROGRESS
-                                        ProblemStatus.IN_PROGRESS -> ProblemStatus.RESOLVED
-                                        ProblemStatus.RESOLVED -> null
-                                    }
+                                    val index = statusChoices.indexOf(selectedStatusFilter)
+                                    selectedStatusFilter = statusChoices[(index + 1) % statusChoices.size]
                                 }
                         ) {
                             Row(
@@ -232,7 +234,7 @@ fun ProblemListScreen(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Text(
-                                        text = selectedLineFilter ?: "",
+                                        text = lines.firstOrNull { it.id == selectedLineFilter }?.lineName ?: "Line $selectedLineFilter",
                                         fontSize = 11.sp,
                                         color = Primary,
                                         fontWeight = FontWeight.Medium
@@ -318,6 +320,20 @@ fun ProblemListScreen(
                                     fontSize = 13.sp,
                                     color = TextPrimary
                                 )
+                                Text(
+                                    text = buildString {
+                                        append("Pelapor: ${problem.reportedBy}")
+                                        problem.resolvedBy?.let { append("  •  Teknisi: $it") }
+                                        problem.approvedBy?.let { append("  •  Verifikator: $it") }
+                                    },
+                                    fontSize = 11.sp,
+                                    color = TextSecondary
+                                )
+                                problem.approvalNote?.takeIf { it.isNotBlank() }?.let {
+                                    Surface(color = PrimaryContainer, shape = RoundedCornerShape(8.dp)) {
+                                        Text("Catatan: $it", Modifier.fillMaxWidth().padding(8.dp), fontSize = 11.sp, color = TextPrimary)
+                                    }
+                                }
 
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -402,8 +418,8 @@ fun ProblemListScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    listOf("Line 02", "Line 04", "Line 05", "Line 09").forEach { lName ->
-                        val isSelected = selectedLineFilter == lName
+                    lines.forEach { line ->
+                        val isSelected = selectedLineFilter == line.id
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = if (isSelected) PrimaryContainer else Surface,
@@ -411,11 +427,11 @@ fun ProblemListScreen(
                             modifier = Modifier
                                 .height(32.dp)
                                 .clickable {
-                                    selectedLineFilter = if (isSelected) null else lName
+                                    selectedLineFilter = if (isSelected) null else line.id
                                 }
                         ) {
                             Text(
-                                text = lName,
+                                text = line.lineName,
                                 fontSize = 11.sp,
                                 color = if (isSelected) Primary else TextSecondary,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)

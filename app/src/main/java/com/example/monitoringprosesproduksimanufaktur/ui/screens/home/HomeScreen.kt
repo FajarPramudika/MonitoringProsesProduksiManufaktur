@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -79,6 +80,7 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.Surface
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextPrimary
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextSecondary
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.Warning
+import com.example.monitoringprosesproduksimanufaktur.ui.theme.WarningContainer
 import com.example.monitoringprosesproduksimanufaktur.util.Formatter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -173,6 +175,35 @@ fun HomeScreen(
                         .padding(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(userName.ifBlank { role.displayName }, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                        RoleBadge(roleName = role.displayName)
+                    }
+                    if (role == Role.SUPERVISOR && summary.pendingApproval > 0) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clickable { onNavigate("problems") },
+                            colors = CardDefaults.cardColors(containerColor = WarningContainer),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.Warning, contentDescription = null, tint = Warning)
+                                Spacer(Modifier.width(10.dp))
+                                Column {
+                                    Text("${summary.pendingApproval} masalah menunggu verifikasi", fontWeight = FontWeight.Bold, color = TextPrimary)
+                                    Text("Ketuk untuk membuka antrean approval", fontSize = 12.sp, color = TextSecondary)
+                                }
+                            }
+                        }
+                    }
+                    if (role == Role.ADMIN) {
+                        Button(onClick = { onNavigate("users") }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                            Text("Kelola Akun Pengguna")
+                        }
+                    }
                     // Offline banner
                     if (isOffline) {
                         Box(
@@ -222,7 +253,7 @@ fun HomeScreen(
                             onSeeAllProblems = { onNavigate("problems") }
                         )
 
-                        Role.LEADER, Role.SUPERVISOR -> StandardHomeContent(
+                        Role.LEADER, Role.SUPERVISOR, Role.ADMIN -> StandardHomeContent(
                             summary = summary,
                             lines = lines,
                             problems = problems,

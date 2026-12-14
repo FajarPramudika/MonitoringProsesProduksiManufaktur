@@ -39,6 +39,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,7 +54,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository
+import com.example.monitoringprosesproduksimanufaktur.data.repository.AppRepository
+import com.example.monitoringprosesproduksimanufaktur.domain.enums.MachineStatus
+import com.example.monitoringprosesproduksimanufaktur.domain.enums.ProblemStatus
 import com.example.monitoringprosesproduksimanufaktur.data.repo.ProductionRecordData
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.Role
 import com.example.monitoringprosesproduksimanufaktur.ui.components.AppTopBar
@@ -68,6 +76,7 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.Background
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.Error
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.MonitoringTheme
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.Outline
+import com.example.monitoringprosesproduksimanufaktur.ui.theme.NeutralContainer
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.Primary
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.PrimaryContainer
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.Success
@@ -89,7 +98,10 @@ fun InputProductionScreen(
     initialLineId: Int = 1,
     initialMachineId: Int = 1,
     records: List<ProductionRecordData> = FakeRepository.sampleProductionRecords,
-    onSaveProduction: (lineId: Int, machineId: Int, shift: Int, ok: Int, reject: Int, notes: String?) -> Unit = { _, _, _, _, _, _ -> }
+    onSaveProduction: suspend (lineId: Int, machineId: Int, shift: Int, ok: Int, reject: Int, notes: String?) -> Result<ProductionRecordData> =
+        { _, _, _, _, _, _ -> Result.failure(IllegalStateException("Penyimpanan produksi belum tersedia.")) },
+    onDeleteProduction: suspend (recordId: Int) -> Result<String> =
+        { Result.failure(IllegalStateException("Penghapusan produksi belum tersedia.")) }
 ) {
     var showRoleMenu by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Form Input, 1: Kiriman Saya / Rekap
@@ -97,18 +109,40 @@ fun InputProductionScreen(
     val secondTabLabel = if (role == Role.OPERATOR) "Kiriman Saya" else "Rekap Produksi"
 
     // Form states
-    val lines = FakeRepository.sampleLines
+    val lines by AppRepository.lines.collectAsState()
     var selectedLineId by remember { mutableIntStateOf(initialLineId) }
-    val selectedLine = lines.find { it.id == selectedLineId } ?: lines.first()
+    val selectedLine = lines.find { it.id == selectedLineId } ?: lines.firstOrNull()
 
-    val machines = FakeRepository.sampleLine02Machines
-    var selectedMachineId by remember { mutableIntStateOf(initialMachineId) }
-    val selectedMachine = machines.find { it.id == selectedMachineId } ?: machines.first()
+    val machineMap by AppRepository.lineMachines.collectAsState()
+    val loadedMachineLines by AppRepository.loadedMachineLines.collectAsState()
+    val activeProblems by AppRepository.problems.collectAsState()
+    var loadingMachines by remember { mutableStateOf(false) }
+    var machineLoadError by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(selectedLineId) {
+        loadingMachines = true
+        machineLoadError = null
+        val result = AppRepository.refreshLineMachines(selectedLineId)
+        loadingMachines = false
+        machineLoadError = result.exceptionOrNull()?.message
+    }
+    val machines = machineMap[selectedLineId].orEmpty()
+    val machineListLoaded = selectedLineId in loadedMachineLines
+    var selectedMachineId by remember(initialLineId, initialMachineId) { mutableIntStateOf(initialMachineId) }
+    val selectedMachine = machines.find { it.id == selectedMachineId }
+    val blockingProblem = selectedMachine?.let { machine ->
+        activeProblems.firstOrNull {
+            it.machineId == machine.id && it.status in setOf(ProblemStatus.OPEN, ProblemStatus.IN_PROGRESS, ProblemStatus.PENDING_APPROVAL)
+        }
+    }
+    val machineBlocked = selectedLine == null || !machineListLoaded || selectedMachine == null || selectedMachine.status == MachineStatus.MAINTENANCE || blockingProblem != null
+    LaunchedEffect(selectedLineId, machines) {
+        if (machines.none { it.id == selectedMachineId }) selectedMachineId = machines.firstOrNull()?.id ?: -1
+    }
 
     var selectedShift by remember { mutableIntStateOf(1) } // 1, 2, 3
-    var okText by remember { mutableStateOf("850") }
-    var rejectText by remember { mutableStateOf("30") }
-    var notesText by remember { mutableStateOf("Material batch #42 lancar, toleransi dimensi normal.") }
+    var okText by remember { mutableStateOf("") }
+    var rejectText by remember { mutableStateOf("") }
+    var notesText by remember { mutableStateOf("") }
 
     var isSubmitting by remember { mutableStateOf(false) }
     var okError by remember { mutableStateOf<String?>(null) }
@@ -119,6 +153,8 @@ fun InputProductionScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val currentDateLabel = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date()) }
+    val currentTimeLabel = remember { SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()) }
 
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
     var recordToDelete by remember { mutableStateOf<ProductionRecordData?>(null) }
@@ -227,8 +263,11 @@ fun InputProductionScreen(
                             label = "Line Produksi *",
                             items = lines,
                             selectedItem = selectedLine,
-                            onItemSelected = { selectedLineId = it.id },
-                            itemLabel = { "${it.lineName} (Machining & Assembly)" },
+                            onItemSelected = {
+                                selectedLineId = it.id
+                                selectedMachineId = -1
+                            },
+                            itemLabel = { it.lineName },
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -236,10 +275,11 @@ fun InputProductionScreen(
                         FormDropdown(
                             label = "Mesin *",
                             items = machines,
-                            selectedItem = selectedMachine,
+                            selectedItem = selectedMachine.takeIf { machineListLoaded },
                             onItemSelected = { selectedMachineId = it.id },
-                            itemLabel = { "${it.machineName} (CNC Milling)" },
-                            modifier = Modifier.fillMaxWidth()
+                            itemLabel = { "${it.machineCode} · ${it.machineName}" },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = machineListLoaded && machines.isNotEmpty()
                         )
 
                         // Row: Tanggal & Jam
@@ -263,7 +303,7 @@ fun InputProductionScreen(
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(text = "Tanggal *", fontSize = 11.sp, color = TextSecondary)
-                                        Text(text = "24/11/2026", fontSize = 13.sp, color = TextPrimary)
+                                        Text(text = currentDateLabel, fontSize = 13.sp, color = TextPrimary)
                                     }
                                     Icon(
                                         imageVector = Icons.Outlined.CalendarToday,
@@ -290,7 +330,7 @@ fun InputProductionScreen(
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(text = "Jam *", fontSize = 11.sp, color = TextSecondary)
-                                        Text(text = "08:30 WIB", fontSize = 13.sp, color = TextPrimary)
+                                        Text(text = "$currentTimeLabel WIB", fontSize = 13.sp, color = TextPrimary)
                                     }
                                     Icon(
                                         imageVector = Icons.Outlined.Schedule,
@@ -435,9 +475,27 @@ fun InputProductionScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
+                        if (machineBlocked) {
+                            val machineMessage = when {
+                                !machineListLoaded && loadingMachines -> "Memuat mesin untuk ${selectedLine?.lineName ?: "line ini"}…"
+                                !machineListLoaded && machineLoadError != null -> machineLoadError.orEmpty()
+                                !machineListLoaded -> "Daftar mesin belum tersedia. Periksa koneksi sebelum menyimpan."
+                                selectedMachine == null -> "Tidak ada mesin yang tersedia pada line ini."
+                                blockingProblem != null -> "Tidak dapat mencatat produksi: ${blockingProblem.id} masih ${blockingProblem.status.displayName}."
+                                else -> "Tidak dapat mencatat produksi: mesin sedang MAINTENANCE."
+                            }
+                            Text(
+                                text = machineMessage,
+                                color = Error,
+                                fontSize = 12.sp,
+                                modifier = Modifier.fillMaxWidth().background(NeutralContainer, RoundedCornerShape(8.dp)).padding(12.dp)
+                            )
+                        }
+
                         // Sticky Submit Button
                         PrimaryButton(
                             text = if (isSubmitting) "Menyimpan Data..." else "Simpan Data Produksi",
+                            enabled = !machineBlocked && !isSubmitting,
                             onClick = {
                                 if (okText.isBlank() || okText.toIntOrNull() == null || okText.toInt() < 0) {
                                     okError = "Harus diisi angka valid"
@@ -447,19 +505,27 @@ fun InputProductionScreen(
                                     rejectError = "Harus diisi angka valid"
                                     return@PrimaryButton
                                 }
-                                isSubmitting = true
-                                onSaveProduction(
-                                    selectedLineId,
-                                    selectedMachineId,
-                                    selectedShift,
-                                    okQty,
-                                    rejectQty,
-                                    notesText.ifBlank { null }
-                                )
                                 coroutineScope.launch {
-                                    kotlinx.coroutines.delay(400)
+                                    isSubmitting = true
+                                    val result = onSaveProduction(
+                                        selectedLineId,
+                                        selectedMachineId,
+                                        selectedShift,
+                                        okQty,
+                                        rejectQty,
+                                        notesText.ifBlank { null }
+                                    )
                                     isSubmitting = false
-                                    snackbarHostState.showSnackbar("Data produksi berhasil disimpan (Total: ${okQty + rejectQty} unit)")
+                                    result.onSuccess { saved ->
+                                        snackbarHostState.showSnackbar(
+                                            "${saved.lineName} / ${saved.machineName}: ${saved.productionOk} OK, ${saved.rejectQty} reject (total ${saved.totalOutput}), shift ${saved.shift}."
+                                        )
+                                        okText = ""
+                                        rejectText = ""
+                                        notesText = ""
+                                    }.onFailure { error ->
+                                        snackbarHostState.showSnackbar(error.message ?: "Gagal menyimpan data produksi.")
+                                    }
                                 }
                             },
                             isLoading = isSubmitting,
@@ -661,7 +727,16 @@ fun InputProductionScreen(
             onConfirm = {
                 showDeleteConfirmDialog = false
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar("Data produksi berhasil dihapus")
+                    val target = recordToDelete
+                    if (target != null) {
+                        val result = onDeleteProduction(target.id)
+                        result.onSuccess { message ->
+                            snackbarHostState.showSnackbar(message)
+                        }.onFailure { error ->
+                            snackbarHostState.showSnackbar(error.message ?: "Gagal menghapus data produksi.")
+                        }
+                    }
+                    recordToDelete = null
                 }
             },
             onDismiss = { showDeleteConfirmDialog = false }

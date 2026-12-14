@@ -27,9 +27,9 @@ Aplikasi mobile Android **Manufacturing Execution System (MES)** untuk memantau 
 ## Fitur Utama
 
 - **Pemantauan Real-Time 10 Lini & 100 Mesin**: Ringkasan KPI pabrik (output aktual, target, *achievement*, dan problem aktif) dengan *auto-refresh* setiap 20 detik saat aplikasi berada di *foreground*.
-- **Role-Based Access Control (RBAC) Tanpa Login**: Pergantian peran instan (*Operator*, *Leader*, *Teknisi*, *Supervisor*) melalui layar **Pilih Peran** maupun menu profil, dengan navigasi dan aksi yang menyesuaikan hak akses masing-masing peran.
+- **Role-Based Access Control (RBAC) dengan Login**: Sesi akun tersimpan hingga logout, token dikirim ke REST API, dan menu/aksi mengikuti role yang diberikan server.
 - **Input Produksi & Kalkulasi Otomatis**: Perhitungan otomatis Total Output, *Reject Rate*, dan *Target Achievement* secara langsung saat operator mengisi data produksi.
-- **Manajemen Siklus Hidup Problem**: Pelaporan kerusakan mesin lengkap dengan tingkat dampak (*Stop Produksi*, *Reduced Speed*, *Minor*) dan lampiran foto, serta transisi status `OPEN` -> `IN PROGRESS` -> `RESOLVED` yang otomatis memperbarui status operasional mesin.
+- **Manajemen Siklus Hidup Problem**: Teknisi mengajukan perbaikan untuk verifikasi Supervisor (`IN_PROGRESS` -> `PENDING_APPROVAL` -> `CLOSED` atau kembali ke `IN_PROGRESS`); mesin tetap `MAINTENANCE` sampai disetujui.
 - **Offline-First Cache**: Penyimpanan *in-memory cache* agar navigasi kembali tetap menampilkan data terakhir meskipun koneksi terputus.
 
 ---
@@ -138,7 +138,7 @@ Secara default, aplikasi dikonfigurasi untuk terhubung ke Android Emulator melal
 
 ## Hak Akses Peran (RBAC)
 
-Aplikasi langsung menampilkan layar **Pilih Peran (S01)** tanpa memerlukan registrasi atau login:
+Aplikasi menampilkan layar **Login** saat belum ada sesi. Admin pertama dibuat melalui setup backend; Admin lalu membuat satu akun untuk masing-masing role Operator, Leader, Teknisi, dan Supervisor. Role tidak dapat dipilih dari aplikasi.
 
 | Peran                | Menu BottomNav                         | Hak Akses Utama                                                                                                     | Aksi Dibatasi                                                |
 | -------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -146,3 +146,4 @@ Aplikasi langsung menampilkan layar **Pilih Peran (S01)** tanpa memerlukan regis
 | **Leader**     | Beranda, Line, Input, Problem, Riwayat | Input & rekap produksi lini/shift, pantau 10 lini produksi, lapor problem mesin                                     | Menghapus tiket problem, mengatur maintenance mesin          |
 | **Teknisi**    | Beranda, Line, Problem, Riwayat        | Memantau antrean problem prioritas, mengubah status (`IN PROGRESS` -> `RESOLVED`), set mesin ke `MAINTENANCE` | Input data produksi harian                                   |
 | **Supervisor** | Beranda, Line, Problem, Riwayat        | Pemantauan penuh 10 lini, validasi status problem, hapus laporan problem, atur status maintenance mesin             | -                                                            |
+| **Admin** | Beranda, Line, Input, Problem, Riwayat | Kelola akun pengguna dan akses operasional administratif | Approval penyelesaian masalah tetap khusus Supervisor |

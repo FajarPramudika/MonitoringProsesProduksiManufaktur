@@ -8,8 +8,8 @@ enum class MachineStatus(val displayName: String) {
 
     companion object {
         fun fromString(value: String?): MachineStatus = when (value?.uppercase()) {
-            "STOP" -> STOP
-            "PROBLEM" -> PROBLEM
+            "STOP", "CRITICAL" -> STOP
+            "PROBLEM", "WARNING" -> PROBLEM
             "MAINTENANCE" -> MAINTENANCE
             else -> RUNNING
         }
@@ -33,11 +33,17 @@ enum class LineStatus(val displayName: String) {
 enum class ProblemStatus(val displayName: String) {
     OPEN("OPEN"),
     IN_PROGRESS("IN PROGRESS"),
+    PENDING_APPROVAL("PENDING APPROVAL"),
+    CLOSED("CLOSED"),
+    REJECTED("REJECTED"),
     RESOLVED("RESOLVED");
 
     companion object {
         fun fromString(value: String?): ProblemStatus = when (value?.uppercase()?.replace("_", " ")) {
-            "IN PROGRESS" -> IN_PROGRESS
+            "IN PROGRESS", "IN_PROGRESS" -> IN_PROGRESS
+            "PENDING APPROVAL", "PENDING_APPROVAL" -> PENDING_APPROVAL
+            "CLOSED" -> CLOSED
+            "REJECTED" -> REJECTED
             "RESOLVED" -> RESOLVED
             else -> OPEN
         }
@@ -77,6 +83,7 @@ enum class ProblemCategory(val displayName: String) {
 }
 
 enum class Role(val displayName: String, val roleTitle: String, val taskDescription: String) {
+    ADMIN("Admin", "Administrator", "Kelola akun dan akses aplikasi"),
     OPERATOR("Operator", "Operator", "Input produksi dan lapor problem"),
     LEADER("Leader", "Leader", "Input produksi, rekap, dan pantau line"),
     TECHNICIAN("Teknisi", "Teknisi", "Tangani problem dan ubah status"),
@@ -84,6 +91,7 @@ enum class Role(val displayName: String, val roleTitle: String, val taskDescript
 
     companion object {
         fun fromString(value: String?): Role = when (value?.uppercase()) {
+            "ADMIN" -> ADMIN
             "OPERATOR" -> OPERATOR
             "LEADER" -> LEADER
             "TEKNISI", "TECHNICIAN" -> TECHNICIAN
@@ -100,15 +108,19 @@ enum class Permission {
     SET_MAINTENANCE,
     DELETE_PROBLEM,
     EDIT_OWN_PRODUCTION,
-    DELETE_OWN_PRODUCTION
+    DELETE_OWN_PRODUCTION,
+    RESOLVE_PROBLEM,
+    APPROVE_PROBLEM
 }
 
 fun can(role: Role, permission: Permission): Boolean = when (permission) {
-    Permission.INPUT_PRODUCTION -> role in setOf(Role.OPERATOR, Role.LEADER)
-    Permission.RECAP -> role in setOf(Role.LEADER, Role.SUPERVISOR)
-    Permission.UPDATE_PROBLEM -> role in setOf(Role.TECHNICIAN, Role.SUPERVISOR)
-    Permission.SET_MAINTENANCE -> role in setOf(Role.TECHNICIAN, Role.SUPERVISOR)
-    Permission.DELETE_PROBLEM -> role == Role.SUPERVISOR
-    Permission.EDIT_OWN_PRODUCTION -> role in setOf(Role.OPERATOR, Role.LEADER, Role.SUPERVISOR)
-    Permission.DELETE_OWN_PRODUCTION -> role in setOf(Role.OPERATOR, Role.LEADER, Role.SUPERVISOR)
+    Permission.INPUT_PRODUCTION -> role in setOf(Role.OPERATOR, Role.LEADER, Role.ADMIN)
+    Permission.RECAP -> role in setOf(Role.LEADER, Role.SUPERVISOR, Role.ADMIN)
+    Permission.UPDATE_PROBLEM -> role in setOf(Role.TECHNICIAN, Role.SUPERVISOR, Role.ADMIN)
+    Permission.SET_MAINTENANCE -> role in setOf(Role.TECHNICIAN, Role.SUPERVISOR, Role.ADMIN)
+    Permission.DELETE_PROBLEM -> role in setOf(Role.SUPERVISOR, Role.ADMIN)
+    Permission.EDIT_OWN_PRODUCTION -> role in setOf(Role.OPERATOR, Role.LEADER, Role.SUPERVISOR, Role.ADMIN)
+    Permission.DELETE_OWN_PRODUCTION -> role in setOf(Role.OPERATOR, Role.LEADER, Role.SUPERVISOR, Role.ADMIN)
+    Permission.RESOLVE_PROBLEM -> role == Role.TECHNICIAN
+    Permission.APPROVE_PROBLEM -> role == Role.SUPERVISOR
 }

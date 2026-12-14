@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
@@ -82,6 +83,32 @@ fun LineDetailScreen(
     var showRoleMenu by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
 
+    if (line == null) {
+        Scaffold(
+            modifier = modifier.fillMaxSize(),
+            topBar = { AppTopBar(title = "Line $lineId", showBackButton = true, onBackClick = onBack) },
+            bottomBar = {
+                BottomNav(
+                    currentRoute = NavItem.MONITORING.route,
+                    role = role,
+                    onNavigate = { navItem -> onNavigate(navItem.route) }
+                )
+            },
+            containerColor = Background
+        ) { padding ->
+            Column(
+                modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("Line tidak ditemukan", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                Text("Data line ini tidak tersedia dari server.", color = TextSecondary)
+            }
+        }
+        return
+    }
+
     val runningCount = machines.count { it.status == MachineStatus.RUNNING }
     val stopCount = machines.count { it.status == MachineStatus.STOP }
     val problemCount = machines.count { it.status == MachineStatus.PROBLEM }
@@ -92,7 +119,7 @@ fun LineDetailScreen(
         topBar = {
             AppTopBar(
                 title = line?.lineName ?: "Line 02",
-                subtitle = "Machining & Assembly",
+                subtitle = line?.lineCode ?: "Line $lineId",
                 showBackButton = true,
                 onBackClick = onBack,
                 showAvatar = true,
@@ -126,6 +153,10 @@ fun LineDetailScreen(
                     onRetry = onRetry,
                     modifier = Modifier.fillMaxSize()
                 )
+            } else if (isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Primary)
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier
@@ -253,15 +284,32 @@ fun LineDetailScreen(
                         )
                     }
 
-                    // 10 Machine Rows
-                    items(machines, key = { it.id }) { machine ->
-                        MachineRow(
-                            machineName = machine.machineName,
-                            status = machine.status,
-                            production = machine.production,
-                            problemDescription = machine.activeProblemDescription,
-                            onClick = { onMachineClick(machine.id) }
-                        )
+                    if (machines.isEmpty()) {
+                        item {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(containerColor = Surface),
+                                border = BorderStroke(1.dp, Outline)
+                            ) {
+                                Text(
+                                    "Tidak ada mesin yang tersedia pada ${line?.lineName ?: "line ini"}.",
+                                    modifier = Modifier.padding(16.dp),
+                                    fontSize = 13.sp,
+                                    color = TextSecondary
+                                )
+                            }
+                        }
+                    } else {
+                        items(machines, key = { it.id }) { machine ->
+                            MachineRow(
+                                machineName = machine.machineName,
+                                status = machine.status,
+                                production = machine.production,
+                                problemDescription = machine.activeProblemDescription,
+                                onClick = { onMachineClick(machine.id) }
+                            )
+                        }
                     }
 
                     item { Spacer(modifier = Modifier.height(16.dp)) }

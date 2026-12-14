@@ -11,13 +11,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Factory
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,17 +42,23 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextSecondary
 
 enum class NavItem(val route: String, val label: String, val icon: ImageVector) {
     BERANDA("home", "Beranda", Icons.Outlined.Dashboard),
-    MONITORING("monitoring_line", "Monitoring", Icons.Outlined.Factory),
+    MONITORING("monitoring_line", "Monitor", Icons.Outlined.Factory),
     INPUT("input_production", "Input", Icons.Outlined.EditNote),
     PROBLEM("problems", "Problem", Icons.Outlined.Warning),
-    RIWAYAT("history", "Riwayat", Icons.Outlined.History)
+    RIWAYAT("history", "Riwayat", Icons.Outlined.History),
+    ACCOUNTS("users", "Akun", Icons.Outlined.ManageAccounts)
 }
 
 fun getNavItemsForRole(role: Role): List<NavItem> = when (role) {
-    Role.OPERATOR -> listOf(NavItem.BERANDA, NavItem.MONITORING, NavItem.INPUT, NavItem.RIWAYAT)
-    Role.LEADER -> listOf(NavItem.BERANDA, NavItem.MONITORING, NavItem.INPUT, NavItem.PROBLEM, NavItem.RIWAYAT)
-    Role.TECHNICIAN -> listOf(NavItem.BERANDA, NavItem.MONITORING, NavItem.PROBLEM, NavItem.RIWAYAT)
-    Role.SUPERVISOR -> listOf(NavItem.BERANDA, NavItem.MONITORING, NavItem.PROBLEM, NavItem.RIWAYAT)
+    Role.OPERATOR, Role.LEADER -> listOf(
+        NavItem.BERANDA, NavItem.MONITORING, NavItem.INPUT, NavItem.PROBLEM, NavItem.RIWAYAT
+    )
+    Role.TECHNICIAN, Role.SUPERVISOR -> listOf(
+        NavItem.BERANDA, NavItem.MONITORING, NavItem.PROBLEM, NavItem.RIWAYAT
+    )
+    Role.ADMIN -> listOf(
+        NavItem.BERANDA, NavItem.MONITORING, NavItem.INPUT, NavItem.PROBLEM, NavItem.RIWAYAT, NavItem.ACCOUNTS
+    )
 }
 
 @Composable
@@ -72,9 +79,8 @@ fun BottomNav(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(63.5.dp)
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
+                .height(64.dp)
+                .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             items.forEach { item ->
@@ -83,17 +89,18 @@ fun BottomNav(
 
                 Column(
                     modifier = Modifier
+                        .weight(1f)
                         .clickable(
                             interactionSource = interactionSource,
                             indication = null
                         ) { onNavigate(item) }
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = 1.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     Box(
                         modifier = Modifier
-                            .width(52.dp)
+                            .fillMaxWidth()
                             .height(28.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(if (selected) PrimaryContainer else Surface),
@@ -103,13 +110,15 @@ fun BottomNav(
                             imageVector = item.icon,
                             contentDescription = item.label,
                             tint = if (selected) Primary else TextSecondary,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(21.dp)
                         )
                     }
                     Text(
                         text = item.label,
                         color = if (selected) Primary else TextSecondary,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
@@ -124,7 +133,7 @@ fun BottomNavPreview() {
     MonitoringTheme {
         Column {
             BottomNav(currentRoute = "home", onNavigate = {}, role = Role.SUPERVISOR)
-            BottomNav(currentRoute = "input_production", onNavigate = {}, role = Role.LEADER)
+            BottomNav(currentRoute = "users", onNavigate = {}, role = Role.ADMIN)
         }
     }
 }

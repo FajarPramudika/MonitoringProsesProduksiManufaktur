@@ -18,6 +18,7 @@ import androidx.navigation.navArgument
 import com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository
 import com.example.monitoringprosesproduksimanufaktur.data.repository.AppRepository
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.MachineStatus
+import com.example.monitoringprosesproduksimanufaktur.domain.enums.ProblemStatus
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.Role
 import com.example.monitoringprosesproduksimanufaktur.ui.components.ApiConfigDialog
 import com.example.monitoringprosesproduksimanufaktur.ui.components.ConfirmDialog
@@ -30,7 +31,11 @@ import com.example.monitoringprosesproduksimanufaktur.ui.screens.problem.Problem
 import com.example.monitoringprosesproduksimanufaktur.ui.screens.problem.ProblemListScreen
 import com.example.monitoringprosesproduksimanufaktur.ui.screens.problem.ReportProblemScreen
 import com.example.monitoringprosesproduksimanufaktur.ui.screens.production.InputProductionScreen
-import com.example.monitoringprosesproduksimanufaktur.ui.screens.roleselect.RoleSelectScreen
+import com.example.monitoringprosesproduksimanufaktur.ui.screens.auth.LoginScreen
+import com.example.monitoringprosesproduksimanufaktur.ui.screens.admin.UserManagementScreen
+import com.example.monitoringprosesproduksimanufaktur.ui.screens.admin.AdminDashboardScreen
+import com.example.monitoringprosesproduksimanufaktur.data.remote.ApiClient
+import com.example.monitoringprosesproduksimanufaktur.data.remote.SessionManager
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -49,6 +54,7 @@ fun AppNavGraph(
     val summary by AppRepository.dashboardSummary.collectAsState()
     val lines by AppRepository.lines.collectAsState()
     val lineMachinesMap by AppRepository.lineMachines.collectAsState()
+    val loadedMachineLines by AppRepository.loadedMachineLines.collectAsState()
     val problems by AppRepository.problems.collectAsState()
     val records by AppRepository.productionRecords.collectAsState()
     val isLoading by AppRepository.isLoading.collectAsState()
@@ -58,9 +64,13 @@ fun AppNavGraph(
     var showSwitchRoleConfirm by remember { mutableStateOf(false) }
     var showApiConfigDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        AppRepository.refreshAll()
-        AppRepository.startAutoRefresh(this, intervalMs = 20000L)
+    LaunchedEffect(currentRole) {
+        if (currentRole != null) {
+            AppRepository.refreshAll()
+            AppRepository.startAutoRefresh(this, intervalMs = 20000L)
+        } else if (navController.currentDestination?.route != Screen.RoleSelect.route) {
+            navController.navigate(Screen.RoleSelect.route) { popUpTo(0) { inclusive = true } }
+        }
     }
 
     val startDestination = if (currentRole != null) Screen.Home.route else Screen.RoleSelect.route
@@ -70,11 +80,10 @@ fun AppNavGraph(
         startDestination = startDestination,
         modifier = modifier
     ) {
-        // S01: Role Select
+        // S01: Login
         composable(Screen.RoleSelect.route) {
-            RoleSelectScreen(
-                onRoleSelected = { role, name ->
-                    FakeRepository.setSession(role, name)
+            LoginScreen(
+                onLoggedIn = {
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.RoleSelect.route) { inclusive = true }
                     }
@@ -86,26 +95,29 @@ fun AppNavGraph(
         // S02: Home
         composable(Screen.Home.route) {
             val role = currentRole ?: Role.SUPERVISOR
-            HomeScreen(
-                role = role,
-                userName = currentUserName,
-                summary = summary,
-                lines = lines,
-                problems = problems,
-                isLoading = isLoading,
-                errorMessage = errorMessage,
-                isOffline = isOffline,
-                onRetry = {
-                    coroutineScope.launch { AppRepository.refreshAll() }
-                },
-                onOpenApiConfig = { showApiConfigDialog = true },
-                onNavigate = { route ->
-                    if (route != Screen.Home.route) {
-                        navController.navigate(route)
-                    }
-                },
-                onSwitchRoleRequested = { showSwitchRoleConfirm = true }
-            )
+            if (role == Role.ADMIN) {
+                AdminDashboardScreen(
+                    userName = currentUserName,
+                    onOpenApiConfig = { showApiConfigDialog = true },
+                    onSwitchRoleRequested = { showSwitchRoleConfirm = true },
+                    onNavigate = { route -> if (route != Screen.Home.route) navController.navigate(route) }
+                )
+            } else {
+                HomeScreen(
+                    role = role,
+                    userName = currentUserName,
+                    summary = summary,
+                    lines = lines,
+                    problems = problems,
+                    isLoading = isLoading,
+                    errorMessage = errorMessage,
+                    isOffline = isOffline,
+                    onRetry = { coroutineScope.launch { AppRepository.refreshAll() } },
+                    onOpenApiConfig = { showApiConfigDialog = true },
+                    onNavigate = { route -> if (route != Screen.Home.route) navController.navigate(route) },
+                    onSwitchRoleRequested = { showSwitchRoleConfirm = true }
+                )
+            }
         }
 
         // S03: Monitoring Line
@@ -139,11 +151,16 @@ fun AppNavGraph(
         ) { backStackEntry ->
             val lineId = backStackEntry.arguments?.getInt("lineId") ?: 2
             val role = currentRole ?: Role.SUPERVISOR
-            val currentLine = lines.find { it.id == lineId } ?: FakeRepository.sampleLines.getOrElse(lineId - 1) { FakeRepository.sampleLines[1] }
-            val currentMachines = lineMachinesMap[lineId] ?: FakeRepository.sampleLine02Machines
+            val currentLine = lines.find { it.id == lineId }
+            val currentMachines = lineMachinesMap[lineId].orEmpty()
+            var loadingLineMachines by remember(lineId) { mutableStateOf(lineId !in loadedMachineLines) }
+            var lineMachinesError by remember(lineId) { mutableStateOf<String?>(null) }
 
             LaunchedEffect(lineId) {
-                AppRepository.refreshLineMachines(lineId)
+                loadingLineMachines = true
+                val result = AppRepository.refreshLineMachines(lineId)
+                loadingLineMachines = false
+                lineMachinesError = result.exceptionOrNull()?.message
             }
 
             LineDetailScreen(
@@ -152,11 +169,14 @@ fun AppNavGraph(
                 userName = currentUserName,
                 line = currentLine,
                 machines = currentMachines,
-                isLoading = isLoading,
-                errorMessage = errorMessage,
-                onRetry = {
-                    coroutineScope.launch { AppRepository.refreshLineMachines(lineId) }
-                },
+                isLoading = loadingLineMachines,
+                errorMessage = lineMachinesError,
+                onRetry = { coroutineScope.launch {
+                    loadingLineMachines = true
+                    val result = AppRepository.refreshLineMachines(lineId)
+                    loadingLineMachines = false
+                    lineMachinesError = result.exceptionOrNull()?.message
+                } },
                 onBack = { navController.popBackStack() },
                 onNavigate = { route ->
                     navController.navigate(route) {
@@ -177,9 +197,15 @@ fun AppNavGraph(
         ) { backStackEntry ->
             val machineId = backStackEntry.arguments?.getInt("machineId") ?: 3
             val role = currentRole ?: Role.TECHNICIAN
-            val allMachines = lineMachinesMap.values.flatten().ifEmpty { FakeRepository.sampleLine02Machines }
-            val currentMachine = allMachines.find { it.id == machineId } ?: FakeRepository.sampleLine02Machines.first()
-            val machineProblem = problems.find { it.machineId == machineId }
+            val allMachines = lineMachinesMap.values.flatten()
+            val currentMachine = allMachines.find { it.id == machineId }
+            val machineProblem = problems.find {
+                it.machineId == machineId && it.status in setOf(
+                    ProblemStatus.OPEN,
+                    ProblemStatus.IN_PROGRESS,
+                    ProblemStatus.PENDING_APPROVAL
+                )
+            }
 
             MachineDetailScreen(
                 machineId = machineId,
@@ -188,8 +214,11 @@ fun AppNavGraph(
                 machine = currentMachine,
                 activeProblem = machineProblem,
                 onSetMaintenance = {
-                    coroutineScope.launch {
-                        val nextStatus = if (currentMachine.status == MachineStatus.MAINTENANCE) MachineStatus.RUNNING else MachineStatus.MAINTENANCE
+                    val loadedMachine = currentMachine
+                    if (loadedMachine == null) {
+                        Result.failure(IllegalStateException("Data mesin tidak tersedia."))
+                    } else {
+                        val nextStatus = if (loadedMachine.status == MachineStatus.MAINTENANCE) MachineStatus.RUNNING else MachineStatus.MAINTENANCE
                         AppRepository.updateMachineStatus(machineId, nextStatus)
                     }
                 },
@@ -214,22 +243,20 @@ fun AppNavGraph(
                 userName = currentUserName,
                 records = records,
                 onSaveProduction = { lineId, machineId, shift, ok, reject, notes ->
-                    coroutineScope.launch {
-                        val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-                        val timeStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-                        AppRepository.submitProductionRecord(
-                            lineId = lineId,
-                            machineId = machineId,
-                            productionDate = todayStr,
-                            shift = shift,
-                            productionTime = timeStr,
-                            productionOk = ok,
-                            rejectQty = reject,
-                            operatorName = currentUserName,
-                            notes = notes
-                        )
-                    }
+                    val now = Date()
+                    AppRepository.submitProductionRecord(
+                        lineId = lineId,
+                        machineId = machineId,
+                        productionDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(now),
+                        shift = shift,
+                        productionTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now),
+                        productionOk = ok,
+                        rejectQty = reject,
+                        operatorName = currentUserName,
+                        notes = notes
+                    )
                 },
+                onDeleteProduction = { recordId -> AppRepository.deleteProductionRecord(recordId) },
                 onNavigate = { route ->
                     navController.navigate(route) {
                         popUpTo(Screen.Home.route)
@@ -283,6 +310,7 @@ fun AppNavGraph(
                 role = role,
                 userName = currentUserName,
                 problems = problems,
+                lines = lines,
                 onNavigate = { route ->
                     navController.navigate(route) {
                         popUpTo(Screen.Home.route)
@@ -305,7 +333,7 @@ fun AppNavGraph(
         ) { backStackEntry ->
             val problemId = backStackEntry.arguments?.getString("problemId") ?: "P001"
             val role = currentRole ?: Role.TECHNICIAN
-            val currentProblem = problems.find { it.id == problemId } ?: FakeRepository.sampleProblems.first()
+            val currentProblem = problems.find { it.id == problemId }
 
             ProblemDetailScreen(
                 problemId = problemId,
@@ -313,15 +341,16 @@ fun AppNavGraph(
                 userName = currentUserName,
                 initialProblem = currentProblem,
                 onStatusUpdated = { newStatus ->
-                    coroutineScope.launch {
-                        AppRepository.updateProblemStatus(problemId, newStatus, currentUserName)
-                    }
+                    AppRepository.updateProblemStatus(problemId, newStatus, currentUserName)
+                },
+                onResolveRequested = {
+                    AppRepository.resolveProblem(problemId)
+                },
+                onApprovalRequested = { action, note ->
+                    AppRepository.approveProblem(problemId, action, note)
                 },
                 onDeleted = {
-                    coroutineScope.launch {
-                        AppRepository.deleteProblem(problemId)
-                        navController.popBackStack()
-                    }
+                    AppRepository.deleteProblem(problemId)
                 },
                 onBack = { navController.popBackStack() },
                 onNavigate = { route ->
@@ -341,6 +370,7 @@ fun AppNavGraph(
                 userName = currentUserName,
                 records = records,
                 problems = problems,
+                lines = lines,
                 onNavigate = { route ->
                     navController.navigate(route) {
                         popUpTo(Screen.Home.route)
@@ -349,16 +379,33 @@ fun AppNavGraph(
                 onSwitchRoleRequested = { showSwitchRoleConfirm = true }
             )
         }
+
+        composable(Screen.UserManagement.route) {
+            if (currentRole == Role.ADMIN) UserManagementScreen(
+                onBack = { navController.popBackStack() },
+                onNavigate = { route ->
+                    navController.navigate(route) {
+                        popUpTo(Screen.Home.route)
+                    }
+                }
+            )
+            else navController.popBackStack()
+        }
     }
 
     if (showSwitchRoleConfirm) {
         ConfirmDialog(
-            title = "Ganti Peran Pengguna?",
-            message = "Anda akan kembali ke layar pemilihan peran. Sesi aktif akan diakhiri.",
-            confirmText = "Ganti Peran",
+            title = "Keluar dari akun?",
+            message = "Sesi login pada perangkat ini akan diakhiri.",
+            confirmText = "Logout",
             cancelText = "Batal",
             onConfirm = {
                 showSwitchRoleConfirm = false
+                val sessionToken = SessionManager.token
+                if (!sessionToken.isNullOrBlank()) {
+                    coroutineScope.launch { runCatching { ApiClient.getService().logout("Bearer $sessionToken") } }
+                }
+                SessionManager.clear()
                 FakeRepository.clearSession()
                 navController.navigate(Screen.RoleSelect.route) {
                     popUpTo(0) { inclusive = true }

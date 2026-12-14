@@ -1,6 +1,7 @@
 package com.example.monitoringprosesproduksimanufaktur.data.remote
 
 import android.content.Context
+import android.net.Uri
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -18,22 +19,37 @@ object ApiClient {
     private var retrofit: Retrofit? = null
     private var currentBaseUrl: String = DEFAULT_BASE_URL
 
+    fun normalizeBaseUrl(value: String): String {
+        val trimmed = value.trim().trimEnd('/')
+        return if (trimmed.endsWith("/api", ignoreCase = true)) "$trimmed/" else "$trimmed/api/"
+    }
+
     fun init(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        currentBaseUrl = prefs.getString(KEY_BASE_URL, DEFAULT_BASE_URL) ?: DEFAULT_BASE_URL
+        currentBaseUrl = normalizeBaseUrl(prefs.getString(KEY_BASE_URL, DEFAULT_BASE_URL) ?: DEFAULT_BASE_URL)
         retrofit = null
     }
 
     fun getBaseUrl(context: Context? = null): String {
         if (context != null) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            return prefs.getString(KEY_BASE_URL, DEFAULT_BASE_URL) ?: DEFAULT_BASE_URL
+            return normalizeBaseUrl(prefs.getString(KEY_BASE_URL, DEFAULT_BASE_URL) ?: DEFAULT_BASE_URL)
         }
         return currentBaseUrl
     }
 
+    fun resolveMediaUrl(path: String?): String? {
+        val value = path?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val parsed = Uri.parse(value)
+        if (parsed.scheme.equals("http", true) || parsed.scheme.equals("https", true)) return value
+
+        val apiUri = Uri.parse(getBaseUrl())
+        val origin = "${apiUri.scheme}://${apiUri.encodedAuthority}"
+        return if (value.startsWith('/')) "$origin$value" else "$origin/$value"
+    }
+
     fun setBaseUrl(context: Context, newUrl: String) {
-        val formatted = if (newUrl.endsWith("/")) newUrl else "$newUrl/"
+        val formatted = normalizeBaseUrl(newUrl)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_BASE_URL, formatted).apply()
         currentBaseUrl = formatted
@@ -45,13 +61,27 @@ object ApiClient {
         if (retrofit == null || currentBaseUrl != targetUrl) {
             currentBaseUrl = targetUrl
             val loggingInterceptor = HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
+                level = HttpLoggingInterceptor.Level.BASIC
             }
 
             val okHttpClient = OkHttpClient.Builder()
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .writeTimeout(30, TimeUnit.SECONDS)
+                .addInterceptor { chain ->
+                    val token = SessionManager.token
+                    val request = chain.request().newBuilder().apply {
+                        if (!token.isNullOrBlank() && !chain.request().url.encodedPath.endsWith("/auth/login")) {
+                            header("Authorization", "Bearer $token")
+                        }
+                    }.build()
+                    val response = chain.proceed(request)
+                    if (response.code == 401 && !chain.request().url.encodedPath.endsWith("/auth/login")) {
+                        SessionManager.clear()
+                        com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository.clearSession()
+                    }
+                    response
+                }
                 .addInterceptor(loggingInterceptor)
                 .build()
 

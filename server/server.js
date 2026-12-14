@@ -3,6 +3,8 @@ const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
+const readline = require('readline');
 const { db, initDb, seedData } = require('./db');
 
 const app = express();
@@ -34,6 +36,186 @@ const upload = multer({
 
 // Initialize database
 initDb();
+
+const sessions = new Map();
+const auditRedactedKey = /password|token|authorization|cookie|secret|api[_-]?key|credential/i;
+const auditPayloadLimit = 12000;
+
+function sanitizeAuditValue(value, depth = 0) {
+  if (depth > 8) return '[depth limit]';
+  if (typeof value === 'string') return value.length > 2000 ? `${value.slice(0, 2000)}…` : value;
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.slice(0, 50).map(item => sanitizeAuditValue(item, depth + 1));
+
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+    key,
+    auditRedactedKey.test(key) ? '[REDACTED]' : sanitizeAuditValue(item, depth + 1)
+  ]));
+}
+
+function serializeAuditValue(value) {
+  if (value === undefined || value === null) return null;
+  try {
+    const serialized = JSON.stringify(sanitizeAuditValue(value));
+    return serialized.length > auditPayloadLimit
+      ? `${serialized.slice(0, auditPayloadLimit)}…[truncated]`
+      : serialized;
+  } catch (_) {
+    return '[unavailable]';
+  }
+}
+
+function auditApiRequests(req, res, next) {
+  const startedAt = Date.now();
+  req.requestId = crypto.randomUUID();
+  res.setHeader('X-Request-ID', req.requestId);
+
+  let responsePayload = null;
+  const originalJson = res.json.bind(res);
+  res.json = body => {
+    responsePayload = sanitizeAuditValue(body);
+    return originalJson(body);
+  };
+
+  res.on('finish', () => {
+    const actor = req.user || req.auditUser || {};
+    const requestBody = {
+      params: req.params,
+      body: req.body,
+      file: req.file ? {
+        original_name: req.file.originalname,
+        mime_type: req.file.mimetype,
+        size: req.file.size
+      } : undefined
+    };
+
+    try {
+      db.prepare(`INSERT INTO request_audit_logs (
+        request_id, user_id, username, display_name, role, method, path,
+        query_json, request_body, response_status, response_body, duration_ms, client_ip, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(
+          req.requestId,
+          actor.id || null,
+          actor.username || null,
+          actor.display_name || null,
+          actor.role || null,
+          req.method,
+          req.path,
+          serializeAuditValue(req.query),
+          serializeAuditValue(requestBody),
+          res.statusCode,
+          serializeAuditValue(responsePayload),
+          Date.now() - startedAt,
+          req.ip || req.socket.remoteAddress || null,
+          new Date().toISOString()
+        );
+    } catch (error) {
+      console.error('Could not persist API audit log:', error.message);
+    }
+  });
+
+  next();
+}
+
+const hashPassword = (password, salt = crypto.randomBytes(16).toString('hex')) =>
+  `${salt}:${crypto.scryptSync(password, salt, 64).toString('hex')}`;
+const verifyPassword = (password, stored) => {
+  try {
+    const [salt, hash] = stored.split(':');
+    const expected = Buffer.from(hash, 'hex');
+    const actual = crypto.scryptSync(password, salt, expected.length);
+    return expected.length === actual.length && crypto.timingSafeEqual(actual, expected);
+  } catch (_) { return false; }
+};
+
+if (process.argv.includes('--setup-admin')) {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  rl.question('Admin username: ', username => rl.question('Admin display name: ', displayName => rl.question('Admin initial password (min 10 chars): ', password => {
+    if (password.length < 10) { console.error('Password must contain at least 10 characters.'); rl.close(); process.exitCode = 1; return; }
+    try {
+      db.prepare(`INSERT INTO users(username,display_name,password_hash,role) VALUES(?,?,?,'ADMIN')`)
+        .run(username.trim(), displayName.trim() || 'Administrator', hashPassword(password));
+      console.log('Admin account created. Create the four role accounts after signing in as Admin.');
+    } catch (e) { console.error(`Could not create admin: ${e.message}`); process.exitCode = 1; }
+    rl.close();
+  })));
+  rl.on('close', () => process.exit());
+} else {
+  app.use(auditApiRequests);
+
+  app.post('/api/auth/login', (req, res) => {
+    const username = String(req.body.username || '').trim();
+    const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+    req.auditUser = user
+      ? { id: user.id, username: user.username, display_name: user.display_name, role: user.role }
+      : { username };
+    if (!user || !user.is_active || !verifyPassword(String(req.body.password || ''), user.password_hash)) {
+      return res.status(401).json({ success:false, message:'Username atau kata sandi salah.' });
+    }
+    const token = crypto.randomBytes(32).toString('hex'); sessions.set(token, user.id);
+    const profile = { id:user.id, username:user.username, display_name:user.display_name, role:user.role };
+    res.json({ success:true, data:{ token, user:profile, ...profile } });
+  });
+  app.get('/api/health', (_req, res) => {
+    res.json({ success:true, data:{ status:'ok' } });
+  });
+  app.use('/api', (req, res, next) => {
+    if (req.path === '/auth/login') return next();
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    const userId = sessions.get(token);
+    if (!userId) return res.status(401).json({ success:false, message:'Sesi tidak valid. Silakan login kembali.' });
+    req.user = db.prepare('SELECT id,username,display_name,role FROM users WHERE id=? AND is_active=1').get(userId);
+    if (!req.user) { sessions.delete(token); return res.status(401).json({ success:false,message:'Akun tidak aktif.' }); }
+    req.sessionToken = token;
+    next();
+  });
+  app.post('/api/auth/logout', (req,res) => { sessions.delete(req.sessionToken); res.json({success:true}); });
+  app.get('/api/users', (req,res) => {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({success:false,message:'Khusus Admin.'});
+    res.json({success:true,data:db.prepare('SELECT id,username,display_name,role,is_active,created_at FROM users ORDER BY id').all()});
+  });
+  app.post('/api/users', (req,res) => {
+    if (req.user.role !== 'ADMIN') return res.status(403).json({success:false,message:'Khusus Admin.'});
+    const {username,display_name,password,role}=req.body;
+    if (!username || !display_name || !password || password.length<10 || !['OPERATOR','LEADER','TECHNICIAN','SUPERVISOR'].includes(role)) return res.status(422).json({success:false,message:'Username, nama, role, dan kata sandi minimal 10 karakter wajib diisi.'});
+    if (db.prepare('SELECT id FROM users WHERE role=?').get(role)) return res.status(409).json({success:false,message:`Akun ${role} sudah tersedia.`});
+    try { const result=db.prepare('INSERT INTO users(username,display_name,password_hash,role) VALUES(?,?,?,?)').run(username.trim(),display_name.trim(),hashPassword(password),role); res.status(201).json({success:true,message:'Akun berhasil dibuat.',data:{id:result.lastInsertRowid,username:username.trim(),display_name:display_name.trim(),role}}); }
+    catch(e) { res.status(409).json({success:false,message:'Username sudah digunakan.'}); }
+  });
+  app.put('/api/users/:id', (req,res) => {
+    const id=Number(req.params.id), self=id===req.user.id;
+    if (!self && req.user.role!=='ADMIN') return res.status(403).json({success:false,message:'Hanya Admin dapat mengelola akun lain.'});
+    if (self && req.body.is_active === false) return res.status(400).json({success:false,message:'Akun yang sedang digunakan tidak dapat dinonaktifkan.'});
+    if (self && req.body.role && req.body.role !== req.user.role) return res.status(403).json({success:false,message:'Role tidak dapat diubah sendiri.'});
+    const target=db.prepare('SELECT * FROM users WHERE id=?').get(id); if(!target)return res.status(404).json({success:false,message:'Akun tidak ditemukan.'});
+    const role = req.user.role==='ADMIN' && req.body.role ? req.body.role : target.role;
+    if (!['ADMIN','OPERATOR','LEADER','TECHNICIAN','SUPERVISOR'].includes(role)) return res.status(422).json({success:false,message:'Role tidak valid.'});
+    if (role !== target.role) return res.status(400).json({success:false,message:'Role akun tidak dapat diubah setelah akun dibuat.'});
+    db.prepare('UPDATE users SET display_name=?, role=?, is_active=?, password_hash=COALESCE(?,password_hash) WHERE id=?').run(req.body.display_name||target.display_name,role,req.user.role==='ADMIN' && req.body.is_active===false?0:1,req.body.password?hashPassword(req.body.password):null,id);
+    const updated = db.prepare('SELECT id,username,display_name,role,is_active FROM users WHERE id=?').get(id);
+    const message = Object.prototype.hasOwnProperty.call(req.body, 'is_active')
+      ? `Akun berhasil ${updated.is_active ? 'diaktifkan' : 'dinonaktifkan'}.`
+      : req.body.password
+        ? 'Kata sandi akun berhasil diperbarui.'
+        : 'Data akun berhasil diperbarui.';
+    res.json({success:true,message,data:updated});
+  });
+  app.use('/api', (req,res,next) => {
+    const role=req.user.role, method=req.method, path=req.path;
+    const isResolve = method==='PATCH' && /^\/problems\/[^/]+\/resolve$/.test(path);
+    const isApprove = method==='PATCH' && /^\/problems\/[^/]+\/approve$/.test(path);
+    const allowed = (role==='ADMIN' && !isResolve && !isApprove) ||
+      (isResolve && role==='TECHNICIAN') || (isApprove && role==='SUPERVISOR') ||
+      (path.startsWith('/production') && (method==='GET' || ['OPERATOR','LEADER'].includes(role))) ||
+      (path.startsWith('/problems') && (method==='GET' || method==='POST' && ['OPERATOR','LEADER'].includes(role) || method==='PUT' && ['TECHNICIAN','SUPERVISOR'].includes(role) || method==='DELETE' && role==='SUPERVISOR')) ||
+      (path.includes('/status') && ['TECHNICIAN','SUPERVISOR'].includes(role)) ||
+      (path.startsWith('/uploads') && ['OPERATOR','LEADER'].includes(role)) ||
+      (['GET'].includes(method) && (path.startsWith('/dashboard') || path.startsWith('/lines')));
+    if (!allowed) return res.status(403).json({success:false,message:'Aksi tidak diizinkan untuk role ini.'});
+    next();
+  });
+}
 
 // Helper to calculate Line Status per PRD §8.3 & §8.4
 function getElapsedWorkingTimeFraction() {
@@ -75,7 +257,7 @@ function updateDerivedMachineStatus(machineId) {
   if (currentMachine.status === 'MAINTENANCE') {
     const stopProblem = db.prepare(`
       SELECT * FROM machine_problems
-      WHERE machine_id = ? AND problem_status IN ('OPEN', 'IN PROGRESS') AND impact = 'Stop Produksi'
+      WHERE machine_id = ? AND problem_status IN ('OPEN', 'IN_PROGRESS', 'IN PROGRESS', 'PENDING_APPROVAL') AND impact = 'Stop Produksi'
       LIMIT 1
     `).get(machineId);
     if (stopProblem) {
@@ -87,7 +269,7 @@ function updateDerivedMachineStatus(machineId) {
   // Find most severe active problem
   const activeProblems = db.prepare(`
     SELECT * FROM machine_problems
-    WHERE machine_id = ? AND problem_status IN ('OPEN', 'IN PROGRESS')
+    WHERE machine_id = ? AND problem_status IN ('OPEN', 'IN_PROGRESS', 'IN PROGRESS', 'PENDING_APPROVAL')
     ORDER BY CASE WHEN impact = 'Stop Produksi' THEN 1 ELSE 2 END ASC
   `).all(machineId);
 
@@ -102,6 +284,50 @@ function updateDerivedMachineStatus(machineId) {
 // ==========================================
 // API ROUTES
 // ==========================================
+
+app.get('/api/audit-logs', (req, res) => {
+  if (req.user?.role !== 'ADMIN') {
+    return res.status(403).json({ success: false, message: 'Log aktivitas hanya dapat diakses Admin.' });
+  }
+
+  try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 200);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+    const conditions = [];
+    const params = [];
+
+    const userId = parseInt(req.query.user_id, 10);
+    if (Number.isInteger(userId) && userId > 0) {
+      conditions.push('user_id = ?');
+      params.push(userId);
+    }
+    const responseStatus = parseInt(req.query.response_status, 10);
+    if (Number.isInteger(responseStatus) && responseStatus > 0) {
+      conditions.push('response_status = ?');
+      params.push(responseStatus);
+    }
+    if (typeof req.query.from_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.from_date)) {
+      conditions.push('substr(created_at, 1, 10) >= ?');
+      params.push(req.query.from_date);
+    }
+    if (typeof req.query.to_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.to_date)) {
+      conditions.push('substr(created_at, 1, 10) <= ?');
+      params.push(req.query.to_date);
+    }
+
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const total = db.prepare(`SELECT COUNT(*) AS total FROM request_audit_logs ${where}`).get(...params).total;
+    const items = db.prepare(`SELECT id, request_id, user_id, username, display_name, role,
+        method, path, query_json, request_body, response_status, response_body,
+        duration_ms, client_ip, created_at
+      FROM request_audit_logs ${where}
+      ORDER BY id DESC LIMIT ? OFFSET ?`).all(...params, limit, offset);
+
+    res.json({ success: true, data: { items, total, limit, offset } });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
 
 // 1. GET /api/dashboard
 app.get('/api/dashboard', (req, res) => {
@@ -129,7 +355,7 @@ app.get('/api/dashboard', (req, res) => {
       FROM machine_problems p
       JOIN production_lines l ON p.line_id = l.id
       JOIN machines m ON p.machine_id = m.id
-      WHERE p.problem_status IN ('OPEN', 'IN PROGRESS')
+      WHERE p.problem_status IN ('OPEN', 'IN_PROGRESS', 'IN PROGRESS', 'PENDING_APPROVAL')
       ORDER BY p.reported_at DESC
     `).all();
 
@@ -137,6 +363,7 @@ app.get('/api/dashboard', (req, res) => {
     const totalProblemsTodayCount = db.prepare(`
       SELECT COUNT(*) as count FROM machine_problems WHERE date(reported_at) = ?
     `).get(date).count;
+    const pendingApprovalCount = db.prepare("SELECT COUNT(*) AS count FROM machine_problems WHERE problem_status='PENDING_APPROVAL'").get().count;
 
     // Line breakdown for 10 lines
     const lines = db.prepare('SELECT * FROM production_lines WHERE is_active = 1 ORDER BY id ASC').all();
@@ -155,7 +382,7 @@ app.get('/api/dashboard', (req, res) => {
       const activeProblemsCount = db.prepare(`
         SELECT COUNT(*) as count 
         FROM machine_problems 
-        WHERE line_id = ? AND problem_status IN ('OPEN', 'IN PROGRESS')
+        WHERE line_id = ? AND problem_status IN ('OPEN', 'IN_PROGRESS', 'IN PROGRESS', 'PENDING_APPROVAL')
       `).get(line.id).count;
 
       const totalProblemsCount = db.prepare(`
@@ -205,7 +432,8 @@ app.get('/api/dashboard', (req, res) => {
           normal_lines_count: normalLinesCount,
           problem_lines_count: problemLinesCount,
           problem_total: totalProblemsTodayCount,
-          problem_active: activeProblems.length
+          problem_active: activeProblems.length,
+          pending_approval: pendingApprovalCount
         },
         lines: lineSummaries,
         recent_problems: activeProblems
@@ -290,7 +518,7 @@ app.get('/api/lines/:id/machines', (req, res) => {
 
       const activeProblem = db.prepare(`
         SELECT * FROM machine_problems
-        WHERE machine_id = ? AND problem_status IN ('OPEN', 'IN PROGRESS')
+        WHERE machine_id = ? AND problem_status IN ('OPEN', 'IN_PROGRESS', 'IN PROGRESS', 'PENDING_APPROVAL')
         ORDER BY reported_at DESC LIMIT 1
       `).get(m.id);
 
@@ -384,6 +612,11 @@ app.post('/api/production', (req, res) => {
       if (!machine || machine.line_id !== Number(line_id)) {
         return res.status(422).json({ success: false, message: 'Mesin tidak valid atau tidak termasuk dalam line ini.' });
       }
+      const activeProblem = db.prepare(`SELECT problem_code, problem_status FROM machine_problems
+        WHERE machine_id=? AND problem_status IN ('OPEN','IN_PROGRESS','IN PROGRESS','PENDING_APPROVAL') LIMIT 1`).get(parsedMachineId);
+      if (activeProblem) return res.status(400).json({success:false,message:`Produksi tidak dapat dicatat: mesin masih memiliki masalah ${activeProblem.problem_code} berstatus ${activeProblem.problem_status}.`});
+      const machineStatus = db.prepare('SELECT status FROM machines WHERE id=?').get(parsedMachineId)?.status;
+      if (machineStatus === 'MAINTENANCE') return res.status(400).json({success:false,message:'Produksi tidak dapat dicatat karena mesin sedang MAINTENANCE.'});
     }
 
     const shiftNum = parseInt(shift, 10);
@@ -421,7 +654,7 @@ app.post('/api/production', (req, res) => {
       production_time,
       okNum,
       rejectNum,
-      operator_name,
+      req.user?.display_name || operator_name,
       notes || null
     );
 
@@ -497,10 +730,20 @@ app.get('/api/problems', (req, res) => {
   try {
     const { line_id, machine_id, status, date } = req.query;
     let query = `
-      SELECT p.*, l.line_name, l.line_code, m.machine_name, m.machine_code
+      SELECT p.*, p.reported_by AS reported_by_user_id, p.resolved_by AS resolved_by_user_id,
+        p.approved_by AS approved_by_user_id, p.updated_by AS updated_by_user_id,
+        COALESCE(ur.display_name,p.reported_by_legacy,CAST(p.reported_by AS TEXT),'') AS reported_by,
+        COALESCE(ures.display_name,CAST(p.resolved_by AS TEXT)) AS resolved_by,
+        COALESCE(uapp.display_name,CAST(p.approved_by AS TEXT)) AS approved_by,
+        COALESCE(uupd.display_name,p.updated_by_legacy,CAST(p.updated_by AS TEXT)) AS updated_by,
+        l.line_name, l.line_code, m.machine_name, m.machine_code
       FROM machine_problems p
       JOIN production_lines l ON p.line_id = l.id
       JOIN machines m ON p.machine_id = m.id
+      LEFT JOIN users ur ON ur.id=p.reported_by
+      LEFT JOIN users ures ON ures.id=p.resolved_by
+      LEFT JOIN users uapp ON uapp.id=p.approved_by
+      LEFT JOIN users uupd ON uupd.id=p.updated_by
       WHERE 1=1
     `;
     const params = [];
@@ -522,10 +765,20 @@ app.get('/api/problems/:id', (req, res) => {
   try {
     const id = req.params.id;
     const problem = db.prepare(`
-      SELECT p.*, l.line_name, l.line_code, m.machine_name, m.machine_code
+      SELECT p.*, p.reported_by AS reported_by_user_id, p.resolved_by AS resolved_by_user_id,
+        p.approved_by AS approved_by_user_id, p.updated_by AS updated_by_user_id,
+        COALESCE(ur.display_name,p.reported_by_legacy,CAST(p.reported_by AS TEXT),'') AS reported_by,
+        COALESCE(ures.display_name,CAST(p.resolved_by AS TEXT)) AS resolved_by,
+        COALESCE(uapp.display_name,CAST(p.approved_by AS TEXT)) AS approved_by,
+        COALESCE(uupd.display_name,p.updated_by_legacy,CAST(p.updated_by AS TEXT)) AS updated_by,
+        l.line_name, l.line_code, m.machine_name, m.machine_code
       FROM machine_problems p
       JOIN production_lines l ON p.line_id = l.id
       JOIN machines m ON p.machine_id = m.id
+      LEFT JOIN users ur ON ur.id=p.reported_by
+      LEFT JOIN users ures ON ures.id=p.resolved_by
+      LEFT JOIN users uapp ON uapp.id=p.approved_by
+      LEFT JOIN users uupd ON uupd.id=p.updated_by
       WHERE p.id = ? OR p.problem_code = ?
     `).get(id, id);
 
@@ -546,12 +799,11 @@ app.post('/api/problems', (req, res) => {
       problem_category,
       description,
       impact,
-      reported_by,
       photo_url,
       reported_at
     } = req.body;
 
-    if (!line_id || !machine_id || !problem_category || !description || !impact || !reported_by) {
+    if (!line_id || !machine_id || !problem_category || !description || !impact) {
       return res.status(422).json({
         success: false,
         message: 'Validasi gagal: Harap lengkapi semua data wajib problem mesin.'
@@ -577,8 +829,8 @@ app.post('/api/problems', (req, res) => {
     const insert = db.prepare(`
       INSERT INTO machine_problems (
         problem_code, line_id, machine_id, problem_category, description,
-        impact, reported_by, photo_url, problem_status, reported_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', ?)
+        impact, reported_by, reported_by_legacy, photo_url, problem_status, reported_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, 'OPEN', ?)
     `);
 
     const result = insert.run(
@@ -588,14 +840,14 @@ app.post('/api/problems', (req, res) => {
       problem_category,
       description.trim(),
       impact,
-      reported_by,
+      req.user.id,
       photo_url || null,
       reportTime
     );
 
     updateDerivedMachineStatus(machine_id);
 
-    const created = db.prepare('SELECT * FROM machine_problems WHERE id = ?').get(result.lastInsertRowid);
+    const created = getProblemById(result.lastInsertRowid);
 
     res.status(201).json({
       success: true,
@@ -607,12 +859,64 @@ app.post('/api/problems', (req, res) => {
   }
 });
 
+app.patch('/api/problems/:id/resolve', (req, res) => {
+  const id = req.params.id;
+  const existing = db.prepare('SELECT * FROM machine_problems WHERE id=? OR problem_code=?').get(id,id);
+  if (!existing) return res.status(404).json({success:false,message:'Problem tidak ditemukan.'});
+  if (!['OPEN','IN_PROGRESS','IN PROGRESS'].includes(existing.problem_status)) return res.status(409).json({success:false,message:'Hanya masalah OPEN atau IN_PROGRESS yang dapat diajukan selesai.'});
+  const now = new Date().toISOString().replace('T',' ').slice(0,19);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.prepare(`UPDATE machine_problems SET problem_status='PENDING_APPROVAL', resolved_by=?,
+      resolved_at=?, updated_by=? WHERE id=?`).run(req.user.id,now,req.user.id,existing.id);
+    db.prepare("UPDATE machines SET status='MAINTENANCE' WHERE id=?").run(existing.machine_id);
+    db.exec('COMMIT');
+  } catch (error) { db.exec('ROLLBACK'); return res.status(500).json({success:false,message:error.message}); }
+  res.json({success:true,message:'Perbaikan diajukan untuk verifikasi Supervisor.',data:getProblemById(existing.id)});
+});
+
+app.patch('/api/problems/:id/approve', (req, res) => {
+  const id = req.params.id;
+  const {action, approval_note} = req.body;
+  if (!['APPROVE','REJECT'].includes(action)) return res.status(400).json({success:false,message:'Action harus APPROVE atau REJECT.'});
+  if (action==='REJECT' && !String(approval_note || '').trim()) return res.status(400).json({success:false,message:'Catatan wajib diisi untuk menolak pengajuan.'});
+  const existing = db.prepare('SELECT * FROM machine_problems WHERE id=? OR problem_code=?').get(id,id);
+  if (!existing) return res.status(404).json({success:false,message:'Problem tidak ditemukan.'});
+  if (existing.problem_status!=='PENDING_APPROVAL') return res.status(409).json({success:false,message:'Masalah belum menunggu persetujuan.'});
+  const now = new Date().toISOString().replace('T',' ').slice(0,19);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const nextStatus = action==='APPROVE' ? 'CLOSED' : 'IN_PROGRESS';
+    db.prepare(`UPDATE machine_problems SET problem_status=?, approved_by=?, approved_at=?,
+      approval_note=?, updated_by=? WHERE id=? AND problem_status='PENDING_APPROVAL'`)
+      .run(nextStatus,req.user.id,now,String(approval_note || '').trim() || null,req.user.id,existing.id);
+    if (action==='APPROVE') db.prepare("UPDATE machines SET status='RUNNING' WHERE id=?").run(existing.machine_id);
+    else db.prepare("UPDATE machines SET status='MAINTENANCE' WHERE id=?").run(existing.machine_id);
+    db.exec('COMMIT');
+  } catch (error) { db.exec('ROLLBACK'); return res.status(500).json({success:false,message:error.message}); }
+  res.json({success:true,message:action==='APPROVE'?'Problem disetujui dan ditutup.':'Pengajuan ditolak dan dikembalikan ke Teknisi.',data:getProblemById(existing.id)});
+});
+
+function getProblemById(id) {
+  return db.prepare(`SELECT p.*, p.reported_by AS reported_by_user_id, p.resolved_by AS resolved_by_user_id,
+    p.approved_by AS approved_by_user_id, p.updated_by AS updated_by_user_id,
+    COALESCE(ur.display_name,p.reported_by_legacy,CAST(p.reported_by AS TEXT),'') AS reported_by,
+    COALESCE(ures.display_name,CAST(p.resolved_by AS TEXT)) AS resolved_by,
+    COALESCE(uapp.display_name,CAST(p.approved_by AS TEXT)) AS approved_by,
+    COALESCE(uupd.display_name,p.updated_by_legacy,CAST(p.updated_by AS TEXT)) AS updated_by,
+    l.line_name,l.line_code,m.machine_name,m.machine_code
+    FROM machine_problems p JOIN production_lines l ON l.id=p.line_id JOIN machines m ON m.id=p.machine_id
+    LEFT JOIN users ur ON ur.id=p.reported_by LEFT JOIN users ures ON ures.id=p.resolved_by
+    LEFT JOIN users uapp ON uapp.id=p.approved_by LEFT JOIN users uupd ON uupd.id=p.updated_by
+    WHERE p.id=?`).get(id);
+}
+
 app.put('/api/problems/:id', (req, res) => {
   try {
     const id = req.params.id;
     const { problem_status, updated_by } = req.body;
 
-    if (!problem_status || !['OPEN', 'IN PROGRESS', 'RESOLVED'].includes(problem_status)) {
+    if (!problem_status || !['OPEN', 'IN_PROGRESS', 'IN PROGRESS', 'RESOLVED'].includes(problem_status)) {
       return res.status(422).json({
         success: false,
         message: "Status tidak valid. Pilihan: 'OPEN', 'IN PROGRESS', 'RESOLVED'."
@@ -635,7 +939,7 @@ app.put('/api/problems/:id', (req, res) => {
       UPDATE machine_problems 
       SET problem_status = ?, updated_by = ?, resolved_at = ?
       WHERE id = ?
-    `).run(problem_status, updated_by || 'User', resolvedAt, existing.id);
+    `).run(problem_status.replace('IN PROGRESS','IN_PROGRESS'), req.user.id, resolvedAt, existing.id);
 
     updateDerivedMachineStatus(existing.machine_id);
 
@@ -707,7 +1011,8 @@ app.put('/api/machines/:id/status', (req, res) => {
     }
 
     const updated = db.prepare('SELECT * FROM machines WHERE id = ?').get(id);
-    res.json({ success: true, data: updated });
+    if (!updated) return res.status(404).json({ success: false, message: 'Mesin tidak ditemukan.' });
+    res.json({ success: true, message: `Status mesin diperbarui menjadi ${updated.status}.`, data: updated });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -725,10 +1030,21 @@ app.post('/api/reset', (req, res) => {
 
 // Start Server
 if (require.main === module) {
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Manufacturing Monitoring API running on http://0.0.0.0:${PORT}`);
     console.log(`Local Access: http://localhost:${PORT}`);
     console.log(`Android Emulator Access: http://10.0.2.2:${PORT}`);
+  });
+
+  server.on('error', error => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`Port ${PORT} is already in use.`);
+      console.error(`Check whether the API is already running: http://127.0.0.1:${PORT}/api/health`);
+      console.error(`To use another port, set PORT=3001 in your shell before starting the server again.`);
+    } else {
+      console.error('Failed to start the Manufacturing Monitoring API:', error);
+    }
+    process.exitCode = 1;
   });
 }
 

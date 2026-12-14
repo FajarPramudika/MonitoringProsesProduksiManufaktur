@@ -13,7 +13,8 @@ data class DashboardSummary(
     @SerializedName("problem_lines_count") val problemLinesCount: Int = 0,
     @SerializedName("active_problems_count") val activeProblemsCount: Int = 0,
     @SerializedName("problem_total") val problemTotal: Int = 0,
-    @SerializedName("problem_active") val problemActive: Int = 0
+    @SerializedName("problem_active") val problemActive: Int = 0,
+    @SerializedName("pending_approval") val pendingApproval: Int = 0
 )
 
 data class DashboardData(

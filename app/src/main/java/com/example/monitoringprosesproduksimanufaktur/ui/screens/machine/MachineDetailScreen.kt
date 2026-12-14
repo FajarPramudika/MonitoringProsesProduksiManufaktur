@@ -35,13 +35,17 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository
 import com.example.monitoringprosesproduksimanufaktur.data.repo.MachineData
 import com.example.monitoringprosesproduksimanufaktur.data.repo.ProblemData
+import com.example.monitoringprosesproduksimanufaktur.data.remote.ApiClient
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.MachineStatus
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.Permission
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.Role
@@ -77,6 +82,8 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextPrimary
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextSecondary
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.Warning
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.WarningContainer
+import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,12 +98,41 @@ fun MachineDetailScreen(
     modifier: Modifier = Modifier,
     machine: MachineData? = FakeRepository.sampleLine02Machines.find { it.id == machineId } ?: FakeRepository.sampleLine02Machines[2],
     activeProblem: ProblemData? = FakeRepository.sampleProblems.find { it.machineId == machineId },
-    onSetMaintenance: () -> Unit = {}
+    onSetMaintenance: suspend () -> Result<String> = { Result.failure(IllegalStateException("Perubahan status mesin belum tersedia.")) }
 ) {
     var showRoleMenu by remember { mutableStateOf(false) }
     var showMaintenanceDialog by remember { mutableStateOf(false) }
+    var evidenceLoadFailed by remember(activeProblem?.photoUrl) { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
-    val currentMachine = machine ?: FakeRepository.sampleLine02Machines[2]
+    if (machine == null) {
+        Scaffold(
+            modifier = modifier.fillMaxSize(),
+            topBar = { AppTopBar(title = "Detail Mesin", showBackButton = true, onBackClick = onBack) },
+            bottomBar = {
+                BottomNav(
+                    currentRoute = NavItem.MONITORING.route,
+                    role = role,
+                    onNavigate = { navItem -> onNavigate(navItem.route) }
+                )
+            },
+            containerColor = Background
+        ) { padding ->
+            Column(
+                modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("Mesin tidak ditemukan", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                Text("Data mesin ini tidak tersedia dari server.", color = TextSecondary)
+            }
+        }
+        return
+    }
+
+    val currentMachine = checkNotNull(machine)
     val mStatus = currentMachine.status
 
     val statusColor = when (mStatus) {
@@ -117,7 +153,7 @@ fun MachineDetailScreen(
         topBar = {
             AppTopBar(
                 title = "Detail Mesin",
-                subtitle = "${currentMachine.machineName} - Line 02",
+                subtitle = "${currentMachine.machineName} - Line ${String.format("%02d", currentMachine.lineId)}",
                 showBackButton = true,
                 onBackClick = onBack,
                 showAvatar = true,
@@ -131,6 +167,7 @@ fun MachineDetailScreen(
                 onNavigate = { navItem -> onNavigate(navItem.route) }
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = Background
     ) { innerPadding ->
         Column(
@@ -185,7 +222,7 @@ fun MachineDetailScreen(
                                 color = TextPrimary
                             )
                             Text(
-                                text = "Line 02 (Machining & Assembly)",
+                                text = "Line ${String.format("%02d", currentMachine.lineId)}",
                                 fontSize = 12.sp,
                                 color = TextSecondary
                             )
@@ -243,21 +280,12 @@ fun MachineDetailScreen(
                             )
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(text = "Target Mesin", fontSize = 11.sp, color = TextSecondary)
+                            Text(text = "Lini", fontSize = 11.sp, color = TextSecondary)
                             Text(
-                                text = "100 unit",
+                                text = "Line ${String.format("%02d", currentMachine.lineId)}",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = TextPrimary
-                            )
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(text = "Waktu Henti", fontSize = 11.sp, color = TextSecondary)
-                            Text(
-                                text = if (mStatus == MachineStatus.RUNNING) "0m" else "1j 15m",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (mStatus == MachineStatus.RUNNING) Success else Error
                             )
                         }
                     }
@@ -301,7 +329,7 @@ fun MachineDetailScreen(
                                 )
                             }
                             Text(
-                                text = "${problem.reportedAt} WIB",
+                                text = "${problem.reportedDate ?: "Tanggal tidak tersedia"}, ${problem.reportedAt}",
                                 fontSize = 11.sp,
                                 color = TextSecondary
                             )
@@ -353,157 +381,19 @@ fun MachineDetailScreen(
                             )
                         }
 
-                        // Photo preview card
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = Background,
-                            border = BorderStroke(1.dp, Outline)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(NeutralContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Image,
-                                        contentDescription = "Thumbnail",
-                                        tint = TextSecondary,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(
-                                        text = "bukti_sensor_macet.jpg",
-                                        fontSize = 12.sp,
-                                        color = TextPrimary
-                                    )
-                                    Text(
-                                        text = "1,2 MB - Foto bukti kamera operator",
-                                        fontSize = 10.sp,
-                                        color = TextSecondary
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Riwayat Perawatan & Insiden Card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Surface),
-                border = BorderStroke(1.dp, Outline)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "Riwayat Perawatan & Insiden",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-
-                    // Row 1
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = "Pergantian sensor proximity",
-                                fontSize = 12.sp,
-                                color = TextPrimary
+                        val photoUrl = ApiClient.resolveMediaUrl(problem.photoUrl)
+                        if (photoUrl == null) {
+                            Text("Tidak ada foto bukti yang dilampirkan.", fontSize = 11.sp, color = TextSecondary)
+                        } else if (evidenceLoadFailed) {
+                            Text("Foto bukti gagal dimuat dari server.", fontSize = 11.sp, color = Error)
+                        } else {
+                            AsyncImage(
+                                model = photoUrl,
+                                contentDescription = "Foto bukti kerusakan",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(8.dp)),
+                                onError = { evidenceLoadFailed = true }
                             )
-                            Text(
-                                text = "20 Nov 2026 - Teknisi: Rudi",
-                                fontSize = 10.sp,
-                                color = TextSecondary
-                            )
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = SuccessContainer
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.TaskAlt,
-                                    contentDescription = null,
-                                    tint = Success,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                                Text(
-                                    text = "RESOLVED",
-                                    fontSize = 9.sp,
-                                    color = Success,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                    HorizontalDivider(thickness = 1.dp, color = Outline)
-
-                    // Row 2
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = "Pembersihan nozzle & pelumasan",
-                                fontSize = 12.sp,
-                                color = TextPrimary
-                            )
-                            Text(
-                                text = "15 Nov 2026 - Teknisi: Joko",
-                                fontSize = 10.sp,
-                                color = TextSecondary
-                            )
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = SuccessContainer
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.TaskAlt,
-                                    contentDescription = null,
-                                    tint = Success,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                                Text(
-                                    text = "RESOLVED",
-                                    fontSize = 9.sp,
-                                    color = Success,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
                         }
                     }
                 }
@@ -570,7 +460,11 @@ fun MachineDetailScreen(
             cancelText = "Batal",
             onConfirm = {
                 showMaintenanceDialog = false
-                onSetMaintenance()
+                coroutineScope.launch {
+                    val result = onSetMaintenance()
+                    if (result.isSuccess) snackbarHostState.showSnackbar(result.getOrThrow())
+                    else snackbarHostState.showSnackbar(result.exceptionOrNull()?.localizedMessage ?: "Gagal memperbarui status mesin.")
+                }
             },
             onDismiss = { showMaintenanceDialog = false }
         )

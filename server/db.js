@@ -2,11 +2,22 @@ const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 const fs = require('fs');
 
-const dbPath = path.join(__dirname, 'production_monitoring.db');
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'production_monitoring.db');
 const db = new DatabaseSync(dbPath);
+db.exec('PRAGMA foreign_keys = ON');
 
 function initDb() {
   db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL UNIQUE,
+      display_name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK(role IN ('ADMIN','OPERATOR','LEADER','TECHNICIAN','SUPERVISOR')),
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE TABLE IF NOT EXISTS production_lines (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       line_code TEXT NOT NULL UNIQUE,
@@ -49,21 +60,123 @@ function initDb() {
       problem_category TEXT NOT NULL,
       description TEXT NOT NULL,
       impact TEXT NOT NULL,
-      reported_by TEXT NOT NULL,
+      reported_by INTEGER,
+      reported_by_legacy TEXT,
       photo_url TEXT,
       problem_status TEXT NOT NULL DEFAULT 'OPEN',
       reported_at TEXT NOT NULL,
       resolved_at TEXT,
-      updated_by TEXT,
+      resolved_by INTEGER,
+      approved_by INTEGER,
+      approved_at TEXT,
+      approval_note TEXT,
+      updated_by INTEGER,
+      updated_by_legacy TEXT,
+      FOREIGN KEY (reported_by) REFERENCES users(id),
+      FOREIGN KEY (resolved_by) REFERENCES users(id),
+      FOREIGN KEY (approved_by) REFERENCES users(id),
+      FOREIGN KEY (updated_by) REFERENCES users(id),
       FOREIGN KEY (line_id) REFERENCES production_lines (id),
       FOREIGN KEY (machine_id) REFERENCES machines (id)
     );
+
+    CREATE TABLE IF NOT EXISTS request_audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      request_id TEXT NOT NULL UNIQUE,
+      user_id INTEGER,
+      username TEXT,
+      display_name TEXT,
+      role TEXT,
+      method TEXT NOT NULL,
+      path TEXT NOT NULL,
+      query_json TEXT,
+      request_body TEXT,
+      response_status INTEGER NOT NULL,
+      response_body TEXT,
+      duration_ms INTEGER NOT NULL DEFAULT 0,
+      client_ip TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON request_audit_logs(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_audit_logs_user_created ON request_audit_logs(user_id, created_at DESC);
+
   `);
+
+  migrateMachineProblems();
+  db.prepare("UPDATE machine_problems SET problem_status='IN_PROGRESS' WHERE problem_status='IN PROGRESS'").run();
 
   // Check if already seeded
   const checkLine = db.prepare('SELECT COUNT(*) as count FROM production_lines').get();
   if (checkLine.count === 0) {
     seedData(true);
+  }
+}
+
+function migrateMachineProblems() {
+  const columns = db.prepare('PRAGMA table_info(machine_problems)').all();
+  const byName = new Map(columns.map(column => [column.name, column]));
+  const foreignKeys = db.prepare('PRAGMA foreign_key_list(machine_problems)').all();
+  const hasUserFks = ['reported_by', 'resolved_by', 'approved_by', 'updated_by'].every(column =>
+    foreignKeys.some(fk => fk.from === column && fk.table === 'users' && fk.to === 'id'));
+  const requiredColumns = ['resolved_by', 'approved_by', 'approved_at', 'approval_note'];
+  const typedUserColumns = ['reported_by', 'resolved_by', 'approved_by', 'updated_by'].every(column => byName.get(column)?.type === 'INTEGER');
+  if (typedUserColumns && requiredColumns.every(column => byName.has(column)) && hasUserFks) return;
+
+  const rows = db.prepare('SELECT * FROM machine_problems').all();
+  const userByName = new Map(db.prepare('SELECT id, display_name FROM users').all().map(user => [user.display_name.toLowerCase(), user.id]));
+  const userIds = new Set(userByName.values());
+  db.exec('PRAGMA foreign_keys = OFF; BEGIN IMMEDIATE;');
+  try {
+    db.exec(`CREATE TABLE machine_problems_new (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      problem_code TEXT NOT NULL UNIQUE,
+      line_id INTEGER NOT NULL,
+      machine_id INTEGER NOT NULL,
+      problem_category TEXT NOT NULL,
+      description TEXT NOT NULL,
+      impact TEXT NOT NULL,
+      reported_by INTEGER,
+      reported_by_legacy TEXT,
+      photo_url TEXT,
+      problem_status TEXT NOT NULL DEFAULT 'OPEN',
+      reported_at TEXT NOT NULL,
+      resolved_at TEXT,
+      resolved_by INTEGER,
+      approved_by INTEGER,
+      approved_at TEXT,
+      approval_note TEXT,
+      updated_by INTEGER,
+      updated_by_legacy TEXT,
+      FOREIGN KEY (reported_by) REFERENCES users(id),
+      FOREIGN KEY (resolved_by) REFERENCES users(id),
+      FOREIGN KEY (approved_by) REFERENCES users(id),
+      FOREIGN KEY (updated_by) REFERENCES users(id),
+      FOREIGN KEY (line_id) REFERENCES production_lines(id),
+      FOREIGN KEY (machine_id) REFERENCES machines(id)
+    );`);
+    const insert = db.prepare(`INSERT INTO machine_problems_new (
+      id, problem_code, line_id, machine_id, problem_category, description, impact,
+      reported_by, reported_by_legacy, photo_url, problem_status, reported_at, resolved_at,
+      resolved_by, approved_by, approved_at, approval_note, updated_by, updated_by_legacy
+    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+    const legacyNames = value => value === null || value === undefined ? null : String(value);
+    for (const row of rows) {
+      const oldReported = row.reported_by_legacy ?? row.reported_by;
+      const oldUpdated = row.updated_by_legacy ?? row.updated_by;
+      const userId = value => Number.isInteger(value)
+        ? (userIds.has(value) ? value : null)
+        : userByName.get(String(value || '').toLowerCase()) || null;
+      insert.run(row.id, row.problem_code, row.line_id, row.machine_id, row.problem_category,
+        row.description, row.impact, userId(row.reported_by), legacyNames(oldReported), row.photo_url,
+        row.problem_status, row.reported_at, row.resolved_at, row.resolved_by || null,
+        row.approved_by || null, row.approved_at || null, row.approval_note || null,
+        userId(row.updated_by), legacyNames(oldUpdated));
+    }
+    db.exec('DROP TABLE machine_problems; ALTER TABLE machine_problems_new RENAME TO machine_problems; COMMIT; PRAGMA foreign_keys = ON;');
+  } catch (error) {
+    db.exec('ROLLBACK; PRAGMA foreign_keys = ON;');
+    throw error;
   }
 }
 
@@ -123,31 +236,31 @@ function seedData(force = false) {
   const insertProblem = db.prepare(`
     INSERT INTO machine_problems (
       problem_code, line_id, machine_id, problem_category, description, impact,
-      reported_by, photo_url, problem_status, reported_at, resolved_at, updated_by
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      reported_by, reported_by_legacy, photo_url, problem_status, reported_at, resolved_at, updated_by_legacy
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const getMachineId = (lineNum, machineNum) => (lineNum - 1) * 10 + machineNum;
 
   insertProblem.run(
     'P001', 2, getMachineId(2, 3), 'Sensor', 'Sensor tidak mendeteksi produk pada conveyor utama',
-    'Stop Produksi', 'Operator Budi', null, 'OPEN', `${today} 08:30:00`, null, null
+    'Stop Produksi', null, 'Operator Budi', null, 'OPEN', `${today} 08:30:00`, null, null
   );
   insertProblem.run(
     'P002', 2, getMachineId(2, 5), 'Mechanical', 'Motor conveyor panas',
-    'Reduced Speed', 'Operator Budi', null, 'IN PROGRESS', `${today} 09:15:00`, null, 'Teknisi Rudi'
+    'Reduced Speed', null, 'Operator Budi', null, 'IN_PROGRESS', `${today} 09:15:00`, null, 'Teknisi Rudi'
   );
   insertProblem.run(
     'P003', 4, getMachineId(4, 7), 'Mechanical', 'Tekanan pneumatik rendah',
-    'Reduced Speed', 'Operator Anton', null, 'OPEN', `${today} 10:00:00`, null, null
+    'Reduced Speed', null, 'Operator Anton', null, 'OPEN', `${today} 10:00:00`, null, null
   );
   insertProblem.run(
     'P004', 5, getMachineId(5, 2), 'Quality', 'Hasil produk tidak sesuai',
-    'Minor', 'Operator Citra', null, 'OPEN', `${today} 10:45:00`, null, null
+    'Minor', null, 'Operator Citra', null, 'OPEN', `${today} 10:45:00`, null, null
   );
   insertProblem.run(
     'P005', 9, getMachineId(9, 4), 'Mechanical', 'Mesin mengalami vibrasi',
-    'Stop Produksi', 'Operator Hendra', null, 'RESOLVED', `${today} 07:30:00`, `${today} 09:00:00`, 'Teknisi Rudi'
+    'Stop Produksi', null, 'Operator Hendra', null, 'RESOLVED', `${today} 07:30:00`, `${today} 09:00:00`, 'Teknisi Rudi'
   );
 
   // 4. Seed Production Records matching PRD §6.2 example:

@@ -25,4 +25,5 @@ sealed class Screen(val route: String) {
         fun createRoute(problemId: String) = "problem_detail/$problemId"
     }
     data object History : Screen("history")
+    data object UserManagement : Screen("users")
 }

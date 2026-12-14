@@ -47,7 +47,12 @@ data class ProblemData(
     val status: ProblemStatus,
     val photoUrl: String? = null,
     val resolvedAt: String? = null,
-    val updatedBy: String? = null
+    val updatedBy: String? = null,
+    val resolvedBy: String? = null,
+    val approvedBy: String? = null,
+    val approvalNote: String? = null,
+    val approvedAt: String? = null,
+    val reportedDate: String? = null
 )
 
 data class ProductionRecordData(
@@ -77,14 +82,15 @@ data class DashboardSummary(
     val achievement: Double = 91.4,
     val normalLines: Int = 6,
     val problemLines: Int = 4,
-    val activeProblems: Int = 5
+    val activeProblems: Int = 5,
+    val pendingApproval: Int = 0
 )
 
 object FakeRepository {
-    private val _currentRole = MutableStateFlow<Role?>(Role.SUPERVISOR)
+    private val _currentRole = MutableStateFlow<Role?>(null)
     val currentRole: StateFlow<Role?> = _currentRole.asStateFlow()
 
-    private val _currentUserName = MutableStateFlow("Supervisor Dewi")
+    private val _currentUserName = MutableStateFlow("")
     val currentUserName: StateFlow<String> = _currentUserName.asStateFlow()
 
     fun setSession(role: Role, name: String) {

@@ -2,6 +2,7 @@ package com.example.monitoringprosesproduksimanufaktur.data.repository
 
 import com.example.monitoringprosesproduksimanufaktur.data.model.*
 import com.example.monitoringprosesproduksimanufaktur.data.remote.ApiClient
+import com.example.monitoringprosesproduksimanufaktur.data.remote.apiErrorMessage
 import com.example.monitoringprosesproduksimanufaktur.data.remote.ApiService
 import com.example.monitoringprosesproduksimanufaktur.data.repo.DashboardSummary
 import com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository
@@ -15,6 +16,7 @@ import com.example.monitoringprosesproduksimanufaktur.domain.enums.ProblemCatego
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.ProblemImpact
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.ProblemStatus
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -49,9 +51,12 @@ object AppRepository {
     val lines: StateFlow<List<LineData>> = _lines.asStateFlow()
 
     private val _lineMachines = MutableStateFlow<Map<Int, List<MachineData>>>(
-        mapOf(2 to FakeRepository.sampleLine02Machines)
+        emptyMap()
     )
     val lineMachines: StateFlow<Map<Int, List<MachineData>>> = _lineMachines.asStateFlow()
+
+    private val _loadedMachineLines = MutableStateFlow<Set<Int>>(emptySet())
+    val loadedMachineLines: StateFlow<Set<Int>> = _loadedMachineLines.asStateFlow()
 
     private val _problems = MutableStateFlow(FakeRepository.sampleProblems)
     val problems: StateFlow<List<ProblemData>> = _problems.asStateFlow()
@@ -77,12 +82,7 @@ object AppRepository {
         else -> LineStatus.ON_PROGRESS
     }
 
-    private fun mapMachineStatus(statusStr: String): MachineStatus = when (statusStr.uppercase()) {
-        "STOP" -> MachineStatus.STOP
-        "PROBLEM" -> MachineStatus.PROBLEM
-        "MAINTENANCE" -> MachineStatus.MAINTENANCE
-        else -> MachineStatus.RUNNING
-    }
+    private fun mapMachineStatus(statusStr: String): MachineStatus = MachineStatus.fromString(statusStr)
 
     private fun mapProblemCategory(catStr: String): ProblemCategory = when (catStr.uppercase()) {
         "ELECTRICAL" -> ProblemCategory.ELECTRICAL
@@ -99,12 +99,30 @@ object AppRepository {
     }
 
     private fun mapProblemStatus(statStr: String): ProblemStatus = when (statStr.uppercase()) {
-        "IN PROGRESS" -> ProblemStatus.IN_PROGRESS
+        "IN PROGRESS", "IN_PROGRESS" -> ProblemStatus.IN_PROGRESS
+        "PENDING_APPROVAL", "PENDING APPROVAL" -> ProblemStatus.PENDING_APPROVAL
+        "CLOSED" -> ProblemStatus.CLOSED
+        "REJECTED" -> ProblemStatus.REJECTED
         "RESOLVED" -> ProblemStatus.RESOLVED
         else -> ProblemStatus.OPEN
     }
 
-    suspend fun refreshAll() = withContext(Dispatchers.IO) {
+    private fun apiFailureMessage(error: Throwable, fallback: String): String {
+        return apiErrorMessage(error, fallback)
+    }
+
+    private fun toDatePart(value: String?): String? = value
+        ?.replace('T', ' ')
+        ?.substringBefore(' ')
+        ?.takeIf { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }
+
+    private fun toTimePart(value: String?): String? = value
+        ?.replace('T', ' ')
+        ?.substringAfter(' ', value)
+        ?.take(5)
+        ?.takeIf { it.length == 5 }
+
+    suspend fun refreshAll(extraMachineLineId: Int? = null) = withContext(Dispatchers.IO) {
         _isLoading.value = true
         try {
             val api = ApiClient.getService()
@@ -119,7 +137,8 @@ object AppRepository {
                     achievement = sum.totalAchievement,
                     normalLines = sum.normalLinesCount,
                     problemLines = sum.problemLinesCount,
-                    activeProblems = if (sum.problemTotal > 0) sum.problemTotal else sum.activeProblemsCount
+                    activeProblems = if (sum.problemTotal > 0) sum.problemTotal else sum.activeProblemsCount,
+                    pendingApproval = sum.pendingApproval
                 )
 
                 _lines.value = dashRes.data.lines.map { l ->
@@ -152,17 +171,23 @@ object AppRepository {
                         description = p.description,
                         impact = mapProblemImpact(p.impact),
                         reportedBy = p.reportedBy,
-                        reportedAt = p.reportedAt.let { if (it.contains(" ")) it.split(" ")[1].take(5) else it.take(5) },
+                        reportedAt = toTimePart(p.reportedAt) ?: p.reportedAt.take(5),
+                        reportedDate = toDatePart(p.reportedAt),
                         status = mapProblemStatus(p.problemStatus),
                         photoUrl = p.photoUrl,
-                        resolvedAt = p.resolvedAt?.let { if (it.contains(" ")) it.split(" ")[1].take(5) else it.take(5) },
-                        updatedBy = p.updatedBy
+                        resolvedAt = toTimePart(p.resolvedAt),
+                        updatedBy = p.updatedBy,
+                        resolvedBy = p.resolvedBy,
+                        approvedBy = p.approvedBy,
+                        approvalNote = p.approvalNote,
+                        approvedAt = p.approvedAt
                     )
                 }
             }
 
-            // Refresh Line 02 machines by default
-            refreshLineMachines(2)
+            // Keep the default line and every line already opened by the user in sync.
+            val machineLineIds = (_loadedMachineLines.value + 2 + listOfNotNull(extraMachineLineId)).sorted()
+            for (lineId in machineLineIds) refreshLineMachines(lineId)
 
             // Refresh production records
             val prodRes = api.getProductionRecords()
@@ -195,28 +220,32 @@ object AppRepository {
         }
     }
 
-    suspend fun refreshLineMachines(lineId: Int) = withContext(Dispatchers.IO) {
+    suspend fun refreshLineMachines(lineId: Int): Result<List<MachineData>> = withContext(Dispatchers.IO) {
         try {
             val api = ApiClient.getService()
             val res = api.getLineMachines(lineId)
-            if (res.success && res.data != null) {
-                val machineList = res.data.machines.map { m ->
-                    MachineData(
-                        id = m.id,
-                        lineId = m.lineId,
-                        machineCode = m.machineCode,
-                        machineName = m.machineName,
-                        status = mapMachineStatus(m.status),
-                        production = m.todayProduction,
-                        activeProblemDescription = m.activeProblem?.let { "${it.problemCode}: ${it.description}" }
-                    )
-                }
-                val currentMap = _lineMachines.value.toMutableMap()
-                currentMap[lineId] = machineList
-                _lineMachines.value = currentMap
+            if (!res.success || res.data == null) {
+                return@withContext Result.failure(Exception(res.message ?: "Gagal memuat mesin untuk Line $lineId."))
             }
+
+            val machineList = res.data.machines.map { m ->
+                MachineData(
+                    id = m.id,
+                    lineId = m.lineId,
+                    machineCode = m.machineCode,
+                    machineName = m.machineName,
+                    status = mapMachineStatus(m.status),
+                    production = m.todayProduction,
+                    activeProblemDescription = m.activeProblem?.let { "${it.problemCode}: ${it.description}" }
+                )
+            }
+            _lineMachines.value = _lineMachines.value.toMutableMap().apply { put(lineId, machineList) }
+            _loadedMachineLines.value = _loadedMachineLines.value + lineId
+            Result.success(machineList)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            // Keep existing cached machines
+            Result.failure(Exception(apiFailureMessage(e, "Gagal memuat mesin untuk Line $lineId."), e))
         }
     }
 
@@ -264,29 +293,28 @@ object AppRepository {
                 // Prepend to local records
                 _productionRecords.value = listOf(recordData) + _productionRecords.value
                 // Refresh dashboard numbers
-                refreshAll()
+                refreshAll(lineId)
                 Result.success(recordData)
             } else {
                 Result.failure(Exception(res.message ?: "Gagal menyimpan produksi"))
             }
         } catch (e: Exception) {
-            // Optimistic offline insert
-            val offlineRecord = ProductionRecordData(
-                id = (_productionRecords.value.maxOfOrNull { it.id } ?: 0) + 1,
-                lineId = lineId,
-                lineName = "Line ${String.format("%02d", lineId)}",
-                machineId = machineId,
-                machineName = machineId?.let { "Machine ${String.format("%02d", it)}" } ?: "All Line",
-                productionDate = productionDate,
-                shift = shift,
-                productionTime = productionTime,
-                productionOk = productionOk,
-                rejectQty = rejectQty,
-                operatorName = operatorName,
-                notes = notes
-            )
-            _productionRecords.value = listOf(offlineRecord) + _productionRecords.value
-            Result.success(offlineRecord)
+            Result.failure(Exception(apiFailureMessage(e, "Gagal menyimpan data produksi."), e))
+        }
+    }
+
+    suspend fun deleteProductionRecord(recordId: Int): Result<String> = withContext(Dispatchers.IO) {
+        try {
+            val response = ApiClient.getService().deleteProductionRecord(recordId)
+            if (!response.success) {
+                return@withContext Result.failure(Exception(response.message ?: "Gagal menghapus catatan produksi."))
+            }
+            val affectedLineId = _productionRecords.value.firstOrNull { it.id == recordId }?.lineId
+            _productionRecords.value = _productionRecords.value.filterNot { it.id == recordId }
+            refreshAll(affectedLineId)
+            Result.success(response.message ?: "Catatan produksi berhasil dihapus.")
+        } catch (e: Exception) {
+            Result.failure(Exception(apiFailureMessage(e, "Gagal menghapus catatan produksi."), e))
         }
     }
 
@@ -332,22 +360,23 @@ object AppRepository {
                     lineName = p.lineName ?: "Line ${String.format("%02d", p.lineId)}",
                     machineId = p.machineId,
                     machineName = p.machineName ?: "Machine ${String.format("%02d", p.machineId)}",
-                    category = category,
+                    category = mapProblemCategory(p.problemCategory),
                     description = p.description,
-                    impact = impact,
+                    impact = mapProblemImpact(p.impact),
                     reportedBy = p.reportedBy,
-                    reportedAt = p.reportedAt.takeLast(8),
-                    status = ProblemStatus.OPEN,
+                    reportedAt = toTimePart(p.reportedAt) ?: p.reportedAt.takeLast(5),
+                    reportedDate = toDatePart(p.reportedAt),
+                    status = mapProblemStatus(p.problemStatus),
                     photoUrl = p.photoUrl
                 )
                 _problems.value = listOf(newProb) + _problems.value
-                refreshAll()
+                refreshAll(lineId)
                 Result.success(newProb)
             } else {
                 Result.failure(Exception(res.message ?: "Gagal melaporkan problem"))
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Gagal menyimpan ke server: ${e.localizedMessage ?: "Periksa koneksi ke server"}", e))
+            Result.failure(Exception(apiFailureMessage(e, "Gagal menyimpan laporan problem."), e))
         }
     }
 
@@ -355,49 +384,71 @@ object AppRepository {
         problemId: String,
         newStatus: ProblemStatus,
         updatedBy: String
-    ): Result<Unit> = withContext(Dispatchers.IO) {
+    ): Result<String> = withContext(Dispatchers.IO) {
         val statusStr = when (newStatus) {
-            ProblemStatus.IN_PROGRESS -> "IN PROGRESS"
+            ProblemStatus.IN_PROGRESS -> "IN_PROGRESS"
             ProblemStatus.RESOLVED -> "RESOLVED"
             ProblemStatus.OPEN -> "OPEN"
+            else -> newStatus.name
         }
 
         try {
+            val affectedLineId = _problems.value.firstOrNull { it.id == problemId }?.lineId
             val api = ApiClient.getService()
             val numericId = problemId.filter { it.isDigit() }.toIntOrNull() ?: 1
-            api.updateProblemStatus(numericId, mapOf("problem_status" to statusStr, "updated_by" to updatedBy))
-            refreshAll()
-            Result.success(Unit)
-        } catch (e: Exception) {
-            // Local fallback update
-            _problems.value = _problems.value.map { p ->
-                if (p.id == problemId) {
-                    p.copy(
-                        status = newStatus,
-                        updatedBy = updatedBy,
-                        resolvedAt = if (newStatus == ProblemStatus.RESOLVED) "Baru saja" else p.resolvedAt
-                    )
-                } else p
+            val response = api.updateProblemStatus(numericId, mapOf("problem_status" to statusStr, "updated_by" to updatedBy))
+            if (!response.success) {
+                return@withContext Result.failure(Exception(response.message ?: "Gagal memperbarui status problem."))
             }
-            Result.success(Unit)
+            refreshAll(affectedLineId)
+            Result.success(response.message ?: "Status problem berhasil diperbarui.")
+        } catch (e: Exception) {
+            Result.failure(Exception(apiFailureMessage(e, "Gagal memperbarui status problem."), e))
         }
     }
 
-    suspend fun deleteProblem(problemId: String): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun resolveProblem(problemId: String): Result<String> = withContext(Dispatchers.IO) {
         try {
+            val affectedLineId = _problems.value.firstOrNull { it.id == problemId }?.lineId
+            val response = ApiClient.getService().resolveProblem(problemId)
+            if (!response.success) {
+                return@withContext Result.failure(Exception(response.message ?: "Gagal mengajukan penyelesaian problem."))
+            }
+            refreshAll(affectedLineId)
+            Result.success(response.message ?: "Pengajuan penyelesaian berhasil dikirim.")
+        } catch (e: Exception) { Result.failure(Exception(apiFailureMessage(e, "Gagal mengajukan penyelesaian problem."), e)) }
+    }
+
+    suspend fun approveProblem(problemId: String, action: String, note: String): Result<String> = withContext(Dispatchers.IO) {
+        try {
+            val affectedLineId = _problems.value.firstOrNull { it.id == problemId }?.lineId
+            val response = ApiClient.getService().approveProblem(problemId, mapOf("action" to action, "approval_note" to note))
+            if (!response.success) {
+                return@withContext Result.failure(Exception(response.message ?: "Gagal memproses persetujuan problem."))
+            }
+            refreshAll(affectedLineId)
+            Result.success(response.message ?: "Persetujuan problem berhasil diproses.")
+        } catch (e: Exception) { Result.failure(Exception(apiFailureMessage(e, "Gagal memproses persetujuan problem."), e)) }
+    }
+
+    suspend fun deleteProblem(problemId: String): Result<String> = withContext(Dispatchers.IO) {
+        try {
+            val affectedLineId = _problems.value.firstOrNull { it.id == problemId }?.lineId
             val api = ApiClient.getService()
             val numericId = problemId.filter { it.isDigit() }.toIntOrNull() ?: 1
-            api.deleteProblem(numericId)
+            val response = api.deleteProblem(numericId)
+            if (!response.success) {
+                return@withContext Result.failure(Exception(response.message ?: "Gagal menghapus laporan problem."))
+            }
             _problems.value = _problems.value.filterNot { it.id == problemId }
-            refreshAll()
-            Result.success(Unit)
+            refreshAll(affectedLineId)
+            Result.success(response.message ?: "Laporan problem berhasil dihapus.")
         } catch (e: Exception) {
-            _problems.value = _problems.value.filterNot { it.id == problemId }
-            Result.success(Unit)
+            Result.failure(Exception(apiFailureMessage(e, "Gagal menghapus laporan problem."), e))
         }
     }
 
-    suspend fun updateMachineStatus(machineId: Int, status: MachineStatus): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun updateMachineStatus(machineId: Int, status: MachineStatus): Result<String> = withContext(Dispatchers.IO) {
         val statusStr = when (status) {
             MachineStatus.STOP -> "STOP"
             MachineStatus.PROBLEM -> "PROBLEM"
@@ -406,25 +457,31 @@ object AppRepository {
         }
         try {
             val api = ApiClient.getService()
-            api.updateMachineStatus(machineId, mapOf("status" to statusStr))
-            refreshAll()
-            Result.success(Unit)
+            val affectedLineId = _lineMachines.value.values.flatten().firstOrNull { it.id == machineId }?.lineId
+            val response = api.updateMachineStatus(machineId, mapOf("status" to statusStr))
+            if (!response.success) {
+                return@withContext Result.failure(Exception(response.message ?: "Gagal memperbarui status mesin."))
+            }
+            refreshAll(affectedLineId)
+            Result.success(response.message ?: "Status mesin berhasil diperbarui.")
         } catch (e: Exception) {
-            Result.success(Unit)
+            Result.failure(Exception(apiFailureMessage(e, "Gagal memperbarui status mesin."), e))
         }
     }
 
-    suspend fun uploadPhoto(file: File): String? = withContext(Dispatchers.IO) {
+    suspend fun uploadPhoto(file: File): Result<String> = withContext(Dispatchers.IO) {
         try {
             val api = ApiClient.getService()
             val requestBody = file.asRequestBody("image/*".toMediaTypeOrNull())
             val part = MultipartBody.Part.createFormData("photo", file.name, requestBody)
             val res = api.uploadPhoto(part)
             if (res.success && res.data != null) {
-                res.data["photo_url"] as? String
-            } else null
+                val url = res.data["photo_url"] as? String
+                if (url.isNullOrBlank()) Result.failure(Exception("Server tidak mengembalikan alamat foto."))
+                else Result.success(url)
+            } else Result.failure(Exception(res.message ?: "Server menolak upload foto."))
         } catch (e: Exception) {
-            null
+            Result.failure(Exception(apiFailureMessage(e, "Gagal mengunggah foto bukti."), e))
         }
     }
 
@@ -432,7 +489,7 @@ object AppRepository {
         val startTime = System.currentTimeMillis()
         try {
             val testService = if (!targetUrl.isNullOrBlank()) {
-                val formatted = if (targetUrl.endsWith("/")) targetUrl else "$targetUrl/"
+                val formatted = ApiClient.normalizeBaseUrl(targetUrl)
                 val client = OkHttpClient.Builder()
                     .connectTimeout(5, TimeUnit.SECONDS)
                     .readTimeout(5, TimeUnit.SECONDS)
@@ -446,7 +503,7 @@ object AppRepository {
             } else {
                 ApiClient.getService()
             }
-            val response = testService.getDashboard()
+            val response = testService.getHealth()
             val latency = System.currentTimeMillis() - startTime
             if (response.success) {
                 _isOffline.value = false

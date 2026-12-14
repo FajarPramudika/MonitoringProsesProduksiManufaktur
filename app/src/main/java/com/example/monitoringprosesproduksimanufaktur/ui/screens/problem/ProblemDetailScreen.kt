@@ -29,6 +29,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -36,7 +37,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.window.Dialog
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.monitoringprosesproduksimanufaktur.data.repo.FakeRepository
 import com.example.monitoringprosesproduksimanufaktur.data.repo.ProblemData
+import com.example.monitoringprosesproduksimanufaktur.data.remote.ApiClient
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.Permission
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.ProblemStatus
 import com.example.monitoringprosesproduksimanufaktur.domain.enums.Role
@@ -61,6 +68,7 @@ import com.example.monitoringprosesproduksimanufaktur.ui.components.ConfirmDialo
 import com.example.monitoringprosesproduksimanufaktur.ui.components.NavItem
 import com.example.monitoringprosesproduksimanufaktur.ui.components.PrimaryButton
 import com.example.monitoringprosesproduksimanufaktur.ui.components.StatusBadge
+import com.example.monitoringprosesproduksimanufaktur.ui.components.mesTextFieldColors
 import com.example.monitoringprosesproduksimanufaktur.ui.screens.roleselect.RoleMenuBottomSheet
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.Background
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.Error
@@ -73,6 +81,7 @@ import com.example.monitoringprosesproduksimanufaktur.ui.theme.Success
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.Surface
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextPrimary
 import com.example.monitoringprosesproduksimanufaktur.ui.theme.TextSecondary
+import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,18 +95,58 @@ fun ProblemDetailScreen(
     onSwitchRoleRequested: () -> Unit,
     modifier: Modifier = Modifier,
     initialProblem: ProblemData? = FakeRepository.sampleProblems.find { it.id == problemId } ?: FakeRepository.sampleProblems.first(),
-    onStatusUpdated: (newStatus: ProblemStatus) -> Unit = {},
-    onDeleted: () -> Unit = {}
+    onStatusUpdated: suspend (newStatus: ProblemStatus) -> Result<String> = { Result.failure(IllegalStateException("Perubahan status belum tersedia.")) },
+    onResolveRequested: suspend () -> Result<String> = { Result.failure(IllegalStateException("Pengajuan penyelesaian belum tersedia.")) },
+    onApprovalRequested: suspend (action: String, note: String) -> Result<String> = { _, _ -> Result.failure(IllegalStateException("Persetujuan problem belum tersedia.")) },
+    onDeleted: suspend () -> Result<String> = { Result.failure(IllegalStateException("Penghapusan problem belum tersedia.")) }
 ) {
     var showRoleMenu by remember { mutableStateOf(false) }
-    var currentProblem by remember { mutableStateOf(initialProblem ?: FakeRepository.sampleProblems.first()) }
+    var currentProblemState by remember(problemId) { mutableStateOf(initialProblem) }
+    LaunchedEffect(initialProblem) {
+        if (initialProblem != null) currentProblemState = initialProblem
+    }
+    var showPhotoDialog by remember { mutableStateOf(false) }
+    var photoLoadFailed by remember(initialProblem?.photoUrl) { mutableStateOf(false) }
 
     var showHandleDialog by remember { mutableStateOf(false) }
     var showResolveDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showApprovalDialog by remember { mutableStateOf(false) }
+    var approvalNote by remember { mutableStateOf("") }
+    var approvalError by remember { mutableStateOf<String?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+
+    if (currentProblemState == null) {
+        Scaffold(
+            modifier = modifier.fillMaxSize(),
+            topBar = {
+                AppTopBar(title = "Problem #$problemId", showBackButton = true, onBackClick = onBack)
+            },
+            bottomBar = {
+                BottomNav(
+                    currentRoute = NavItem.PROBLEM.route,
+                    role = role,
+                    onNavigate = { navItem -> onNavigate(navItem.route) }
+                )
+            },
+            containerColor = Background
+        ) { padding ->
+            Column(
+                modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("Problem tidak ditemukan", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                Text("Data problem ini tidak tersedia dari server.", color = TextSecondary)
+            }
+        }
+        return
+    }
+    val currentProblem = currentProblemState ?: return
+    val evidenceUrl = ApiClient.resolveMediaUrl(currentProblem.photoUrl)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -207,7 +256,7 @@ fun ProblemDetailScreen(
                         ) {
                             Text(text = "Pelapor", fontSize = 11.sp, color = TextSecondary)
                             Text(
-                                text = "${currentProblem.reportedBy} (Operator)",
+                            text = currentProblem.reportedBy,
                                 fontSize = 12.sp,
                                 color = TextPrimary
                             )
@@ -219,10 +268,22 @@ fun ProblemDetailScreen(
                         ) {
                             Text(text = "Waktu Lapor", fontSize = 11.sp, color = TextSecondary)
                             Text(
-                                text = "24 Nov 2026, ${currentProblem.reportedAt} WIB",
+                            text = "${currentProblem.reportedDate ?: "Tanggal tidak tersedia"}, ${currentProblem.reportedAt}",
                                 fontSize = 12.sp,
                                 color = TextPrimary
                             )
+                        }
+
+                        currentProblem.resolvedBy?.takeIf { it.isNotBlank() }?.let { detailRow("Teknisi", it) }
+                        currentProblem.approvedBy?.takeIf { it.isNotBlank() }?.let { detailRow("Verifikator", it) }
+                    }
+
+                    currentProblem.approvalNote?.takeIf { it.isNotBlank() }?.let { note ->
+                        Surface(color = NeutralContainer, shape = RoundedCornerShape(8.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("Catatan verifikasi", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                                Text(note, fontSize = 12.sp, color = TextPrimary)
+                            }
                         }
                     }
 
@@ -242,50 +303,52 @@ fun ProblemDetailScreen(
                 }
             }
 
-            // Card Foto Bukti
+            // Foto bukti yang tersimpan pada server
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = Surface),
                 border = BorderStroke(1.dp, Outline)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(NeutralContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Image,
-                            contentDescription = "Foto bukti",
-                            tint = TextSecondary,
-                            modifier = Modifier.size(28.dp)
+                    Text("Foto bukti", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    if (evidenceUrl == null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(NeutralContainer).padding(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Outlined.Image, contentDescription = null, tint = TextSecondary)
+                            Text("Tidak ada foto bukti yang dilampirkan.", color = TextSecondary, fontSize = 12.sp)
+                        }
+                    } else if (photoLoadFailed) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(NeutralContainer).padding(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Outlined.Image, contentDescription = null, tint = TextSecondary)
+                            Text("Foto bukti gagal dimuat dari server.", color = TextSecondary, fontSize = 12.sp)
+                        }
+                    } else {
+                        AsyncImage(
+                            model = evidenceUrl,
+                            contentDescription = "Foto bukti kerusakan",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(220.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { showPhotoDialog = true },
+                            onError = { photoLoadFailed = true }
                         )
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = "bukti_sensor_rusak.jpg",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
-                        Text(
-                            text = "1,2 MB • Foto Kamera Operator",
-                            fontSize = 11.sp,
-                            color = TextSecondary
-                        )
-                        Text(
-                            text = "Ketuk untuk memperbesar",
-                            fontSize = 11.sp,
-                            color = Primary
+                            text = "Ketuk foto untuk memperbesar",
+                            color = Primary,
+                            fontSize = 11.sp
                         )
                     }
                 }
@@ -332,7 +395,7 @@ fun ProblemDetailScreen(
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = "${currentProblem.reportedAt} WIB - OPEN",
+                            text = "${currentProblem.reportedDate ?: "Tanggal tidak tersedia"}, ${currentProblem.reportedAt} - OPEN",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Error
@@ -346,7 +409,13 @@ fun ProblemDetailScreen(
                     }
 
                     // Step 2: IN PROGRESS
-                    val isInProgress = currentProblem.status == ProblemStatus.IN_PROGRESS || currentProblem.status == ProblemStatus.RESOLVED
+                    val isInProgress = currentProblem.status in setOf(
+                        ProblemStatus.IN_PROGRESS,
+                        ProblemStatus.PENDING_APPROVAL,
+                        ProblemStatus.REJECTED,
+                        ProblemStatus.CLOSED,
+                        ProblemStatus.RESOLVED
+                    )
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.Top
@@ -368,13 +437,15 @@ fun ProblemDetailScreen(
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = if (isInProgress) "08:45 WIB - IN PROGRESS" else "Menunggu Penanganan",
+                                text = if (isInProgress) currentProblem.status.name.replace('_', ' ') else "Menunggu Penanganan",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isInProgress) Primary else Neutral
                             )
                             Text(
-                                text = if (isInProgress) "Sedang ditangani oleh ${currentProblem.updatedBy ?: "Teknisi"}" else "Tiket belum diambil oleh teknisi jaga",
+                                text = if (isInProgress) {
+                                    currentProblem.updatedBy?.let { "Pembaruan terakhir oleh $it" } ?: "Status diperbarui pada server"
+                                } else "Tiket belum diambil oleh teknisi",
                                 fontSize = 11.sp,
                                 color = TextSecondary
                             )
@@ -382,7 +453,7 @@ fun ProblemDetailScreen(
                     }
 
                     // Step 3: RESOLVED
-                    val isResolved = currentProblem.status == ProblemStatus.RESOLVED
+                    val isResolved = currentProblem.status == ProblemStatus.CLOSED || currentProblem.status == ProblemStatus.RESOLVED
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.Top
@@ -398,13 +469,15 @@ fun ProblemDetailScreen(
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = if (isResolved) "${currentProblem.resolvedAt ?: "09:30"} WIB - RESOLVED" else "Selesai Penanganan",
+                                text = if (isResolved) "RESOLVED${currentProblem.resolvedAt?.let { " • $it" } ?: ""}" else "Selesai Penanganan",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isResolved) Success else Neutral
                             )
                             Text(
-                                text = if (isResolved) "Problem dinyatakan selesai dan mesin kembali normal" else "Menunggu konfirmasi perbaikan selesai",
+                                text = if (isResolved) {
+                                    currentProblem.approvedBy?.let { "Disetujui oleh $it" } ?: "Status penyelesaian tercatat di server"
+                                } else "Menunggu konfirmasi perbaikan selesai",
                                 fontSize = 11.sp,
                                 color = TextSecondary
                             )
@@ -427,7 +500,9 @@ fun ProblemDetailScreen(
                             icon = Icons.Outlined.Build,
                             modifier = Modifier.fillMaxWidth()
                         )
-                    } else if (currentProblem.status == ProblemStatus.IN_PROGRESS) {
+                    }
+                }
+                if (can(role, Permission.RESOLVE_PROBLEM) && currentProblem.status in setOf(ProblemStatus.OPEN, ProblemStatus.IN_PROGRESS)) {
                         Button(
                             onClick = { showResolveDialog = true },
                             modifier = Modifier
@@ -447,14 +522,17 @@ fun ProblemDetailScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = "Tandai Selesai",
+                                    text = "Ajukan Selesai",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Surface
                                 )
                             }
                         }
-                    }
+                }
+
+                if (can(role, Permission.APPROVE_PROBLEM) && currentProblem.status == ProblemStatus.PENDING_APPROVAL) {
+                    PrimaryButton(text = "Verifikasi / Approve", onClick = { showApprovalDialog = true }, modifier = Modifier.fillMaxWidth())
                 }
 
                 // Supervisor delete button
@@ -504,13 +582,14 @@ fun ProblemDetailScreen(
             cancelText = "Batal",
             onConfirm = {
                 showHandleDialog = false
-                currentProblem = currentProblem.copy(
-                    status = ProblemStatus.IN_PROGRESS,
-                    updatedBy = userName
-                )
-                onStatusUpdated(ProblemStatus.IN_PROGRESS)
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar("Status problem diubah ke IN PROGRESS")
+                    val result = onStatusUpdated(ProblemStatus.IN_PROGRESS)
+                    if (result.isSuccess) {
+                        currentProblemState = currentProblem.copy(status = ProblemStatus.IN_PROGRESS, updatedBy = userName)
+                        snackbarHostState.showSnackbar(result.getOrThrow())
+                    } else {
+                        snackbarHostState.showSnackbar(result.exceptionOrNull()?.localizedMessage ?: "Gagal memperbarui status problem.")
+                    }
                 }
             },
             onDismiss = { showHandleDialog = false }
@@ -520,22 +599,69 @@ fun ProblemDetailScreen(
     if (showResolveDialog) {
         ConfirmDialog(
             title = "Tandai Problem Selesai?",
-            message = "Perbaikan pada ${currentProblem.machineName} dinyatakan selesai. Status tiket akan menjadi RESOLVED dan mesin kembali beroperasi normal.",
-            confirmText = "Ya, Selesai",
+            message = "Perbaikan pada ${currentProblem.machineName} akan diajukan kepada Supervisor. Mesin tetap berstatus MAINTENANCE sampai diverifikasi.",
+            confirmText = "Ajukan",
             cancelText = "Batal",
             onConfirm = {
                 showResolveDialog = false
-                currentProblem = currentProblem.copy(
-                    status = ProblemStatus.RESOLVED,
-                    resolvedAt = "10:30",
-                    updatedBy = userName
-                )
-                onStatusUpdated(ProblemStatus.RESOLVED)
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar("Status problem diubah ke RESOLVED. Mesin kembali normal.")
+                    val result = onResolveRequested()
+                    if (result.isSuccess) {
+                        currentProblemState = currentProblem.copy(status = ProblemStatus.PENDING_APPROVAL, updatedBy = userName)
+                        snackbarHostState.showSnackbar(result.getOrThrow())
+                    } else snackbarHostState.showSnackbar(result.exceptionOrNull()?.localizedMessage ?: "Pengajuan gagal dikirim.")
                 }
             },
             onDismiss = { showResolveDialog = false }
+        )
+    }
+
+    if (showApprovalDialog) {
+        AlertDialog(
+            onDismissRequest = { showApprovalDialog = false },
+            title = { Text("Verifikasi perbaikan") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("${currentProblem.machineName}: ${currentProblem.description}", fontSize = 13.sp)
+                    OutlinedTextField(
+                        value = approvalNote,
+                        onValueChange = { approvalNote = it; approvalError = null },
+                        label = { Text("Catatan approval / penolakan") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2,
+                        colors = mesTextFieldColors()
+                    )
+                    approvalError?.let { Text(it, color = Error, fontSize = 12.sp) }
+                }
+            },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = {
+                        if (approvalNote.isBlank()) approvalError = "Catatan wajib diisi untuk menolak."
+                        else {
+                            showApprovalDialog = false
+                            coroutineScope.launch {
+                                val result = onApprovalRequested("REJECT", approvalNote)
+                                if (result.isSuccess) {
+                                    currentProblemState = currentProblem.copy(status = ProblemStatus.IN_PROGRESS, approvedBy = userName, approvalNote = approvalNote)
+                                    snackbarHostState.showSnackbar(result.getOrThrow())
+                                } else snackbarHostState.showSnackbar(result.exceptionOrNull()?.localizedMessage ?: "Penolakan gagal diproses.")
+                            }
+                        }
+                    }) { Text("Reject", color = Error) }
+                    Button(onClick = {
+                        showApprovalDialog = false
+                        coroutineScope.launch {
+                            val result = onApprovalRequested("APPROVE", approvalNote)
+                            if (result.isSuccess) {
+                                currentProblemState = currentProblem.copy(status = ProblemStatus.CLOSED, approvedBy = userName, approvalNote = approvalNote)
+                                snackbarHostState.showSnackbar(result.getOrThrow())
+                            } else snackbarHostState.showSnackbar(result.exceptionOrNull()?.localizedMessage ?: "Approval gagal diproses.")
+                        }
+                    }) { Text("Approve") }
+                }
+            },
+            dismissButton = { TextButton(onClick = { showApprovalDialog = false }) { Text("Batal") } }
         )
     }
 
@@ -548,9 +674,14 @@ fun ProblemDetailScreen(
             isDestructive = true,
             onConfirm = {
                 showDeleteDialog = false
-                onDeleted()
                 coroutineScope.launch {
-                    snackbarHostState.showSnackbar("Laporan problem berhasil dihapus")
+                    val result = onDeleted()
+                    if (result.isSuccess) {
+                        snackbarHostState.showSnackbar(result.getOrThrow())
+                        onBack()
+                    } else {
+                        snackbarHostState.showSnackbar(result.exceptionOrNull()?.localizedMessage ?: "Gagal menghapus laporan problem.")
+                    }
                 }
             },
             onDismiss = { showDeleteDialog = false }
@@ -567,6 +698,27 @@ fun ProblemDetailScreen(
                 onSwitchRoleRequested()
             }
         )
+    }
+
+    if (showPhotoDialog && evidenceUrl != null) {
+        Dialog(onDismissRequest = { showPhotoDialog = false }) {
+            Surface(shape = RoundedCornerShape(14.dp), color = Surface) {
+                AsyncImage(
+                    model = evidenceUrl,
+                    contentDescription = "Foto bukti kerusakan ukuran penuh",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth().height(420.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun detailRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, fontSize = 11.sp, color = TextSecondary)
+        Text(value, fontSize = 12.sp, color = TextPrimary)
     }
 }
 
